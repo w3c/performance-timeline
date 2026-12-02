@@ -7,7 +7,7 @@
   <link href="https://www.w3.org/StyleSheets/TR/2021/W3C-ED" rel="stylesheet">
   <meta content="Bikeshed version e0b165ae4, updated Mon Nov 2 15:16:49 2026 -0800" name="generator">
   <link href="https://www.w3.org/TR/performance-timeline/" rel="canonical">
-  <meta content="f7e2663806a1eb3adf8536e47af1a2b27f4b76ca" name="revision">
+  <meta content="d99dd5cc550e3c8324348d64a426b2aaa8880e4f" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
 <style>
@@ -742,7 +742,7 @@ c-[il] { color: #000000 } /* Literal.Number.Integer.Long */
 </p>
    <h1 class="no-ref p-name" id="title">Performance Timeline</h1>
    <p id="w3c-state"><a href="https://www.w3.org/standards/types/#ED">Editor’s Draft</a>,
-    <time class="dt-updated" datetime="2026-11-29">29 November 2026</time></p>
+    <time class="dt-updated" datetime="2026-12-02">2 December 2026</time></p>
    <details open>
     <summary>More details about this document</summary>
     <div data-fill-with="spec-metadata">
@@ -802,7 +802,14 @@ lifetime.
     <li>Adds support for <code class="idl"><a data-link-type="idl" href="#performanceobserver" id="ref-for-performanceobserver">PerformanceObserver</a></code>.
    </ul>
   </div>
-  <div data-fill-with="at-risk"></div>
+  <div data-fill-with="at-risk">
+   <p>The following features are at-risk, and may be dropped during the CR period:
+</p>
+   <ul>
+    <li><code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry①">PerformanceEntry</a></code>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid">navigationId</a></code> attribute and the associated <a data-link-type="dfn" href="#dfn-current-navigation-id" id="ref-for-dfn-current-navigation-id">current navigation id</a> processing model
+   </ul>
+   <p>“At-risk” is a W3C Process term-of-art, and does not necessarily imply that the feature is in danger of being dropped or delayed. It means that the WG believes the feature may have difficulty being interoperably implemented in a timely manner, and marking it as such allows the WG to drop the feature if necessary when transitioning to the Proposed Rec stage, without having to publish a new Candidate Rec without the feature first.</p>
+  </div>
   <nav data-fill-with="table-of-contents" id="toc">
    <h2 class="no-num no-ref no-toc" id="contents">Table of Contents</h2>
    <ol class="toc">
@@ -845,12 +852,11 @@ lifetime.
      <a href="#processing"><span class="secno">5</span> <span class="content">Processing</span></a>
      <ol class="toc">
       <li><a href="#queue-a-performanceentry"><span class="secno">5.1</span> <span class="content">Queue a <code>PerformanceEntry</code></span></a>
-      <li><a href="#queue-a-navigation-performanceentry"><span class="secno">5.2</span> <span class="content">Queue a navigation <code>PerformanceEntry</code></span></a>
+      <li><a href="#increment-the-current-navigation-id"><span class="secno">5.2</span> <span class="content">Increment the current navigation id</span></a>
       <li><a href="#queue-the-performanceobserver-task"><span class="secno">5.3</span> <span class="content">Queue the PerformanceObserver task</span></a>
       <li><a href="#filter-buffer-map-by-name-and-type"><span class="secno">5.4</span> <span class="content">Filter buffer map by name and type</span></a>
       <li><a href="#filter-buffer-by-name-and-type"><span class="secno">5.5</span> <span class="content">Filter buffer by name and type</span></a>
       <li><a href="#determine-if-a-performance-entry-buffer-is-full"><span class="secno">5.6</span> <span class="content">Determine if a performance entry buffer is full</span></a>
-      <li><a href="#generate-a-performance-entry-id"><span class="secno">5.7</span> <span class="content">Generate a Performance Entry id</span></a>
      </ol>
     <li><a href="#privacy"><span class="secno">6</span> <span class="content">Privacy Considerations</span></a>
     <li><a href="#security"><span class="secno">7</span> <span class="content">Security Considerations</span></a>
@@ -1031,7 +1037,7 @@ resourceObserver<c- p>.</c->observe<c- p>({</c->type<c- o>:</c-> <c- u>"resource
     
      <ul>
       <li>A <dfn class="dfn-paneled" data-dfn-type="dfn" data-export id="performance-entry-buffer"><span class="bs-old-id" id="dfn-performance-entry-buffer"></span>performance entry buffer</dfn> to store
-      <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry①">PerformanceEntry</a></code> objects, that is initially empty.
+      <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry②">PerformanceEntry</a></code> objects, that is initially empty.
       
       <li>An integer <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="maxbuffersize"><span class="bs-old-id" id="dfn-maxbuffersize"></span>maxBufferSize</dfn>, initialized to the
         <a data-link-type="dfn" href="https://w3c.github.io/timing-entrytypes-registry/#registry" id="ref-for-registry">registry</a> value for this entry type.
@@ -1041,16 +1047,20 @@ resourceObserver<c- p>.</c->observe<c- p>({</c->type<c- o>:</c-> <c- u>"resource
       
       <li>An integer <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="dropped-entries-count"><span class="bs-old-id" id="dfn-dropped-entries-count"></span>dropped entries count</dfn> that is initially 0.
      </ul>
-    <li>An integer <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="last-performance-entry-id"><span class="bs-old-id" id="dfn-last-performance-entry-id"></span>last performance entry id</dfn> that is initially set
-  to a random integer between 100 and 10000.
-  
    </ul>
-   <p>Each <code class="idl"><a data-link-type="idl" href="https://dom.spec.whatwg.org/#document" id="ref-for-document">Document</a></code> has:</p>
+   <p>Each <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window">Window</a></code> has:</p>
    <ul>
-    <li>A <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="most-recent-navigation"><span class="bs-old-id" id="dfn-most-recent-navigation"></span>most recent navigation</dfn>, which is a <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry②">PerformanceEntry</a></code>,
-  initially unset.
+    <li>a <dfn class="dfn-paneled" data-dfn-for="Window" data-dfn-type="dfn" data-export id="dfn-current-navigation-id">current navigation id</dfn>, an integer,
+  initially set to a random integer between 100 and 10000 (inclusive).
+  
+    <li>a <dfn class="dfn-paneled" data-dfn-for="Window" data-dfn-type="dfn" data-noexport id="dfn-navigation-id-increment">navigation id increment</dfn>, an integer,
+  initially set to a small positive integer chosen by the user agent.
   
    </ul>
+   <p class="note" role="note">The initial <a data-link-type="dfn" href="#dfn-current-navigation-id" id="ref-for-dfn-current-navigation-id①">current navigation id</a> is randomized and incremented by a
+small positive integer (see <a data-link-type="dfn" href="#dfn-increment-the-current-navigation-id" id="ref-for-dfn-increment-the-current-navigation-id">increment the current navigation id</a>) to discourage developers from
+relying on <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid①">navigationId</a></code> to count the exact number of navigations or assuming
+it starts at zero.</p>
    <p>In order to get the <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="relevant-performance-entry-tuple"><span class="bs-old-id" id="dfn-relevant-performance-entry-tuple"></span>relevant performance entry tuple</dfn>, given
 <var>entryType</var> and <var>globalObject</var> as input, run the
 following steps:</p>
@@ -1092,14 +1102,13 @@ method’s input <code>type</code> parameter otherwise.</p>
    <h2 class="heading settled" data-level="3" id="the-performanceentry-interface"><span class="secno">3. </span><span class="bs-old-id" id="idl-def-performanceentry"></span><span class="bs-old-id" id="dom-performanceentry"></span><span class="content">The <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry⑤">PerformanceEntry</a></code> interface</span><a class="self-link" href="#the-performanceentry-interface"></a></h2>
    <p>The <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry⑥">PerformanceEntry</a></code> interface hosts the performance data of
 various metrics.</p>
-<pre class="def highlight idl" id="idl-def-performanceentry-id">[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed" id="ref-for-Exposed"><c- g>Exposed</c-></a>=(<c- n>Window</c->,<c- n>Worker</c->)]
+<pre class="def highlight idl">[<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed" id="ref-for-Exposed"><c- g>Exposed</c-></a>=(<c- n>Window</c->,<c- n>Worker</c->)]
 <c- b>interface</c-> <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-export id="performanceentry"><code><c- g>PerformanceEntry</c-></code></dfn> {
-  <c- b>readonly</c->    <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long" id="ref-for-idl-unsigned-long-long"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a>  <dfn class="dfn-paneled idl-code" data-dfn-for="PerformanceEntry" data-dfn-type="attribute" data-export data-readonly data-type="unsigned long long" id="dom-performanceentry-id"><code><c- g>id</c-></code></dfn>;
   <c- b>readonly</c->    <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString" id="ref-for-idl-DOMString③"><c- b>DOMString</c-></a>           <a class="idl-code" data-link-type="attribute" data-readonly data-type="DOMString" href="#dom-performanceentry-name" id="ref-for-dom-performanceentry-name"><c- g>name</c-></a>;
   <c- b>readonly</c->    <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString" id="ref-for-idl-DOMString④"><c- b>DOMString</c-></a>           <a class="idl-code" data-link-type="attribute" data-readonly data-type="DOMString" href="#dom-performanceentry-entrytype" id="ref-for-dom-performanceentry-entrytype"><c- g>entryType</c-></a>;
   <c- b>readonly</c->    <c- b>attribute</c-> <a data-link-type="idl-name" href="https://w3c.github.io/hr-time/#typedefdef-domhighrestimestamp" id="ref-for-typedefdef-domhighrestimestamp"><c- n>DOMHighResTimeStamp</c-></a> <a class="idl-code" data-link-type="attribute" data-readonly data-type="DOMHighResTimeStamp" href="#dom-performanceentry-starttime" id="ref-for-dom-performanceentry-starttime"><c- g>startTime</c-></a>;
   <c- b>readonly</c->    <c- b>attribute</c-> <a data-link-type="idl-name" href="https://w3c.github.io/hr-time/#typedefdef-domhighrestimestamp" id="ref-for-typedefdef-domhighrestimestamp①"><c- n>DOMHighResTimeStamp</c-></a> <a class="idl-code" data-link-type="attribute" data-readonly data-type="DOMHighResTimeStamp" href="#dom-performanceentry-duration" id="ref-for-dom-performanceentry-duration"><c- g>duration</c-></a>;
-  <c- b>readonly</c->    <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long" id="ref-for-idl-unsigned-long-long①"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a>  <a class="idl-code" data-link-type="attribute" data-readonly data-type="unsigned long long" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid"><c- g>navigationId</c-></a>;
+  <c- b>readonly</c->    <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long" id="ref-for-idl-unsigned-long-long"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a>  <a class="idl-code" data-link-type="attribute" data-readonly data-type="unsigned long long" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid②"><c- g>navigationId</c-></a>;
   [<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Default" id="ref-for-Default"><c- g>Default</c-></a>] <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-object" id="ref-for-idl-object"><c- b>object</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="PerformanceEntry" data-dfn-type="method" data-export data-lt="toJSON()" id="dom-performanceentry-tojson"><code><c- g>toJSON</c-></code></dfn>();
 };
 </pre>
@@ -1128,14 +1137,27 @@ various metrics.</p>
     The getter steps for the <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-duration" id="ref-for-dom-performanceentry-duration①">duration</a></code> attribute are to return 0 if <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this">this</a>’s <a data-link-type="dfn" href="#end-time" id="ref-for-end-time">end time</a>
     is 0; otherwise <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①">this</a>’s <a data-link-type="dfn" href="#end-time" id="ref-for-end-time①">end time</a> - <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②">this</a>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-starttime" id="ref-for-dom-performanceentry-starttime①">startTime</a></code>.
   
-    <dt><dfn class="dfn-paneled idl-code" data-dfn-for="PerformanceEntry" data-dfn-type="attribute" data-export id="dom-performanceentry-navigationid"><code><span class="bs-old-id" id="idl-def-performanceentry-navigationid"></span><code>navigationId</code></code></dfn>, <span> of type <a data-link-type="idl-name" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long" id="ref-for-idl-unsigned-long-long②">unsigned long long</a>, readonly</span>
+    <dt><dfn class="dfn-paneled idl-code" data-dfn-for="PerformanceEntry" data-dfn-type="attribute" data-export id="dom-performanceentry-navigationid"><code><span class="bs-old-id" id="idl-def-performanceentry-navigationid"></span><code>navigationId</code></code></dfn>, <span> of type <a data-link-type="idl-name" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long" id="ref-for-idl-unsigned-long-long①">unsigned long long</a>, readonly</span>
     <dd>
-    This attribute MUST return the value it is initialized to.
-  
+     
+    The getter steps for the <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid③">navigationId</a></code> attribute are to return <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this③">this</a>’s
+    <a data-link-type="dfn" href="#dfn-navigation-id" id="ref-for-dfn-navigation-id">navigation id</a>.
+
+    
+     <p class="note" role="note">For entries not associated with a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window①">Window</a></code> navigation (for example, entries
+    created in a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/workers.html#workerglobalscope" id="ref-for-workerglobalscope">WorkerGlobalScope</a></code>), <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid④">navigationId</a></code> returns
+    <code>0</code>.</p>
    </dl>
    <p>When <dfn class="dfn-paneled" data-dfn-for="PerformanceEntry" data-dfn-type="dfn" data-export id="performanceentry-tojson"><span class="bs-old-id" id="idl-def-performanceentry-tojson"></span>toJSON</dfn> is called, run <a data-link-type="biblio" href="#biblio-webidl" title="Web IDL Standard">[WEBIDL]</a>’s <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#default-tojson-steps" id="ref-for-default-tojson-steps">default toJSON steps</a>.</p>
    <p>A <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry⑧">PerformanceEntry</a></code> has a <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/hr-time/#typedefdef-domhighrestimestamp" id="ref-for-typedefdef-domhighrestimestamp④">DOMHighResTimeStamp</a></code> <dfn class="dfn-paneled" data-dfn-type="dfn" data-export id="end-time"><span class="bs-old-id" id="dfn-end-time"></span>end time</dfn>,
 initially 0.
+
+</p>
+   <p>A <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry⑨">PerformanceEntry</a></code> has an associated <dfn class="dfn-paneled" data-dfn-for="PerformanceEntry" data-dfn-type="dfn" data-export id="dfn-navigation-id">navigation id</dfn>,
+an integer. When a <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry①⓪">PerformanceEntry</a></code> object is created, unless otherwise specified, its
+<a data-link-type="dfn" href="#dfn-navigation-id" id="ref-for-dfn-navigation-id①">navigation id</a> is initialized to its <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global">relevant global object</a>’s
+<a data-link-type="dfn" href="#dfn-current-navigation-id" id="ref-for-dfn-current-navigation-id②">current navigation id</a> if its <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global①">relevant global object</a> is a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window②">Window</a></code> object, or 0
+otherwise.
 
 </p>
    <p>To <dfn class="dfn-paneled" data-dfn-type="dfn" data-export id="initialize-a-performanceentry"><span class="bs-old-id" id="dfn-initialize-a-performanceentry"></span>initialize a PerformanceEntry</dfn> <var>entry</var> given a <code class="idl"><a data-link-type="idl" href="https://w3c.github.io/hr-time/#typedefdef-domhighrestimestamp" id="ref-for-typedefdef-domhighrestimestamp⑤">DOMHighResTimeStamp</a></code> <var>startTime</var>,
@@ -1196,7 +1218,7 @@ subscription for all event types — this is possible, but discouraged, as it
 will generate a significant volume of events.</p>
    <h3 class="heading settled" data-level="4.1" id="performanceobservercallbackoptions-dictionary"><span class="secno">4.1. </span><span class="bs-old-id" id="idl-def-performanceobservercallbackoptions"></span><span class="bs-old-id" id="dom-performanceobservercallbackoptions"></span><span class="content"><code class="idl"><a data-link-type="idl" href="#dictdef-performanceobservercallbackoptions" id="ref-for-dictdef-performanceobservercallbackoptions①">PerformanceObserverCallbackOptions</a></code> dictionary</span><a class="self-link" href="#performanceobservercallbackoptions-dictionary"></a></h3>
 <pre class="def highlight idl"><c- b>dictionary</c-> <dfn class="dfn-paneled idl-code" data-dfn-type="dictionary" data-export id="dictdef-performanceobservercallbackoptions"><code><c- g>PerformanceObserverCallbackOptions</c-></code></dfn> {
-  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long" id="ref-for-idl-unsigned-long-long③"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="PerformanceObserverCallbackOptions" data-dfn-type="dict-member" data-export data-type="unsigned long long" id="dom-performanceobservercallbackoptions-droppedentriescount"><code><c- g>droppedEntriesCount</c-></code></dfn>;
+  <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long" id="ref-for-idl-unsigned-long-long②"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a> <dfn class="dfn-paneled idl-code" data-dfn-for="PerformanceObserverCallbackOptions" data-dfn-type="dict-member" data-export data-type="unsigned long long" id="dom-performanceobservercallbackoptions-droppedentriescount"><code><c- g>droppedEntriesCount</c-></code></dfn>;
 };
 </pre>
    <dl>
@@ -1209,7 +1231,7 @@ will generate a significant volume of events.</p>
    <p>The <code class="idl"><a data-link-type="idl" href="#dom-performanceobserver-observe" id="ref-for-dom-performanceobserver-observe③">observe()</a></code> method instructs the user agent to register
 the observer and must run these steps:</p>
    <ol>
-    <li>Let <var>relevantGlobal</var> be <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this③">this</a>’s <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global">relevant global object</a>.
+    <li>Let <var>relevantGlobal</var> be <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this④">this</a>’s <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global②">relevant global object</a>.
   
     <li>If <var>options</var>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceobserverinit-entrytypes" id="ref-for-dom-performanceobserverinit-entrytypes">entryTypes</a></code> and <code class="idl"><a data-link-type="idl" href="#dom-performanceobserverinit-type" id="ref-for-dom-performanceobserverinit-type">type</a></code> members
   are both omitted, then <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#dfn-throw" id="ref-for-dfn-throw">throw</a> a <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#exceptiondef-typeerror" id="ref-for-exceptiondef-typeerror">"TypeError"</a></code>.
@@ -1218,38 +1240,38 @@ the observer and must run these steps:</p>
   member is also present, then <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#dfn-throw" id="ref-for-dfn-throw①">throw</a> a <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#exceptiondef-typeerror" id="ref-for-exceptiondef-typeerror①">"TypeError"</a></code>.
   
     <li>
-     Update or check <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this④">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type">observer type</a> by running these
+     Update or check <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑤">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type">observer type</a> by running these
   steps:
     
      <ol>
       <li>
-       If <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑤">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type①">observer type</a> is
+       If <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑥">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type①">observer type</a> is
       <code>"undefined"</code>:
         
        <ol>
         <li>If <var>options</var>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceobserverinit-entrytypes" id="ref-for-dom-performanceobserverinit-entrytypes②">entryTypes</a></code> member is
-          present, then set <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑥">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type②">observer type</a> to
+          present, then set <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑦">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type②">observer type</a> to
           <code>"multiple"</code>.
           
         <li>If <var>options</var>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceobserverinit-type" id="ref-for-dom-performanceobserverinit-type①">type</a></code> member is present, then
-          set <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑦">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type③">observer type</a> to
+          set <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑧">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type③">observer type</a> to
           <code>"single"</code>.
           
        </ol>
-      <li>If <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑧">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type④">observer type</a> is
+      <li>If <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑨">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type④">observer type</a> is
       <code>"single"</code> and <var>options</var>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceobserverinit-entrytypes" id="ref-for-dom-performanceobserverinit-entrytypes③">entryTypes</a></code>
       member is present, then <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#dfn-throw" id="ref-for-dfn-throw②">throw</a> an
       <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidmodificationerror" id="ref-for-invalidmodificationerror">"InvalidModificationError"</a></code>.
       
-      <li>If <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑨">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type⑤">observer type</a> is
+      <li>If <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⓪">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type⑤">observer type</a> is
       <code>"multiple"</code> and <var>options</var>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceobserverinit-type" id="ref-for-dom-performanceobserverinit-type②">type</a></code> member
       is present, then <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#dfn-throw" id="ref-for-dfn-throw③">throw</a> an
       <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidmodificationerror" id="ref-for-invalidmodificationerror①">"InvalidModificationError"</a></code>.
       
      </ol>
-    <li>Set <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⓪">this</a>’s <a data-link-type="dfn" href="#requires-dropped-entries" id="ref-for-requires-dropped-entries①">requires dropped entries</a> to true.
+    <li>Set <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①①">this</a>’s <a data-link-type="dfn" href="#requires-dropped-entries" id="ref-for-requires-dropped-entries①">requires dropped entries</a> to true.
     <li>
-     If <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①①">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type⑥">observer type</a> is
+     If <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①②">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type⑥">observer type</a> is
   <code>"multiple"</code>, run the following steps:
     
      <ol>
@@ -1267,12 +1289,12 @@ the observer and must run these steps:</p>
       has been aborted. For example, a console warning might be
       appropriate.
       <li>If the <a data-link-type="dfn" href="#list-of-registered-performance-observer-objects" id="ref-for-list-of-registered-performance-observer-objects">list of registered performance observer objects</a>
-      of <var>relevantGlobal</var> contains a <a data-link-type="dfn" href="#registered-performance-observer" id="ref-for-registered-performance-observer">registered performance observer</a> whose <a data-link-type="dfn" href="#observer" id="ref-for-observer">observer</a> is <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①②">this</a>,
+      of <var>relevantGlobal</var> contains a <a data-link-type="dfn" href="#registered-performance-observer" id="ref-for-registered-performance-observer">registered performance observer</a> whose <a data-link-type="dfn" href="#observer" id="ref-for-observer">observer</a> is <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①③">this</a>,
       replace its <a data-link-type="dfn" href="#options-list" id="ref-for-options-list">options list</a> with a list containing
       <var>options</var> as its only item.
       
       <li>Otherwise, create and append a <a data-link-type="dfn" href="#registered-performance-observer" id="ref-for-registered-performance-observer①">registered performance observer</a> object to the <a data-link-type="dfn" href="#list-of-registered-performance-observer-objects" id="ref-for-list-of-registered-performance-observer-objects①">list of registered performance observer objects</a> of <var>relevantGlobal</var>, with
-      <a data-link-type="dfn" href="#observer" id="ref-for-observer①">observer</a> set to <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①③">this</a> and <a data-link-type="dfn" href="#options-list" id="ref-for-options-list①">options list</a> set to a
+      <a data-link-type="dfn" href="#observer" id="ref-for-observer①">observer</a> set to <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①④">this</a> and <a data-link-type="dfn" href="#options-list" id="ref-for-options-list①">options list</a> set to a
       list containing <var>options</var> as its only item.
       
      </ol>
@@ -1280,7 +1302,7 @@ the observer and must run these steps:</p>
      Otherwise, run the following steps:
     
      <ol>
-      <li>Assert that <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①④">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type⑦">observer type</a> is
+      <li>Assert that <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⑤">this</a>’s <a data-link-type="dfn" href="#observer-type" id="ref-for-observer-type⑦">observer type</a> is
       <code>"single"</code>.
       
       <li>If <var>options</var>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceobserverinit-type" id="ref-for-dom-performanceobserverinit-type③">type</a></code> is not contained in the
@@ -1289,7 +1311,7 @@ the observer and must run these steps:</p>
       
       <li>
        If the <a data-link-type="dfn" href="#list-of-registered-performance-observer-objects" id="ref-for-list-of-registered-performance-observer-objects②">list of registered performance observer objects</a>
-      of <var>relevantGlobal</var> contains a <a data-link-type="dfn" href="#registered-performance-observer" id="ref-for-registered-performance-observer②">registered performance observer</a> <var>obs</var> whose <a data-link-type="dfn" href="#observer" id="ref-for-observer②">observer</a> is <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⑤">this</a>:
+      of <var>relevantGlobal</var> contains a <a data-link-type="dfn" href="#registered-performance-observer" id="ref-for-registered-performance-observer②">registered performance observer</a> <var>obs</var> whose <a data-link-type="dfn" href="#observer" id="ref-for-observer②">observer</a> is <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⑥">this</a>:
         
        <ol>
         <li>If <var>obs</var>’s <a data-link-type="dfn" href="#options-list" id="ref-for-options-list②">options list</a> contains a
@@ -1303,7 +1325,7 @@ the observer and must run these steps:</p>
           
        </ol>
       <li>Otherwise, create and append a <a data-link-type="dfn" href="#registered-performance-observer" id="ref-for-registered-performance-observer③">registered performance observer</a> object to the <a data-link-type="dfn" href="#list-of-registered-performance-observer-objects" id="ref-for-list-of-registered-performance-observer-objects③">list of registered performance observer objects</a> of <var>relevantGlobal</var>, with
-      <a data-link-type="dfn" href="#observer" id="ref-for-observer③">observer</a> set to <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⑥">this</a> and <a data-link-type="dfn" href="#options-list" id="ref-for-options-list⑤">options list</a> set
+      <a data-link-type="dfn" href="#observer" id="ref-for-observer③">observer</a> set to <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⑦">this</a> and <a data-link-type="dfn" href="#options-list" id="ref-for-options-list⑤">options list</a> set
       to a list containing <var>options</var> as its only item.
       
       <li>
@@ -1374,26 +1396,26 @@ will stack because a single call can only specify one type. Calling
 <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="entry-list"><span class="bs-old-id" id="dfn-entry-list"></span>entry list</dfn>, which consists of a <code class="idl"><a data-link-type="idl" href="#typedefdef-performanceentrylist" id="ref-for-typedefdef-performanceentrylist①①">PerformanceEntryList</a></code> and is
 initialized upon construction.</p>
    <h5 class="heading settled" data-level="4.2.2.1" id="performanceobserverentrylist-getentries-method"><span class="secno">4.2.2.1. </span><span class="bs-old-id" id="idl-def-performanceobserverentrylist-getentries"></span><span class="bs-old-id" id="getentries-method-0"></span><span class="content"><code class="idl"><a data-link-type="idl" href="#dom-performanceobserverentrylist-getentries" id="ref-for-dom-performanceobserverentrylist-getentries">getEntries()</a></code> method</span><a class="self-link" href="#performanceobserverentrylist-getentries-method"></a></h5>
-   <p>Returns a <code class="idl"><a data-link-type="idl" href="#typedefdef-performanceentrylist" id="ref-for-typedefdef-performanceentrylist①②">PerformanceEntryList</a></code> object returned by <a data-link-type="dfn" href="#dfn-filter-buffer-by-name-and-type" id="ref-for-dfn-filter-buffer-by-name-and-type">filter buffer by name and type</a> algorithm with <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⑦">this</a>’s <a data-link-type="dfn" href="#entry-list" id="ref-for-entry-list">entry list</a>,
+   <p>Returns a <code class="idl"><a data-link-type="idl" href="#typedefdef-performanceentrylist" id="ref-for-typedefdef-performanceentrylist①②">PerformanceEntryList</a></code> object returned by <a data-link-type="dfn" href="#dfn-filter-buffer-by-name-and-type" id="ref-for-dfn-filter-buffer-by-name-and-type">filter buffer by name and type</a> algorithm with <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⑧">this</a>’s <a data-link-type="dfn" href="#entry-list" id="ref-for-entry-list">entry list</a>,
 <var>name</var> and <var>type</var> set to <code>null</code>.</p>
    <h5 class="heading settled" data-level="4.2.2.2" id="performanceobserverentrylist-getentriesbytype-method"><span class="secno">4.2.2.2. </span><span class="bs-old-id" id="idl-def-performanceobserverentrylist-getentriesbytype-type"></span><span class="bs-old-id" id="getentriesbytype-method-0"></span><span class="content"><code class="idl"><a data-link-type="idl" href="#dom-performanceobserverentrylist-getentriesbytype" id="ref-for-dom-performanceobserverentrylist-getentriesbytype">getEntriesByType()</a></code> method</span><a class="self-link" href="#performanceobserverentrylist-getentriesbytype-method"></a></h5>
-   <p>Returns a <code class="idl"><a data-link-type="idl" href="#typedefdef-performanceentrylist" id="ref-for-typedefdef-performanceentrylist①③">PerformanceEntryList</a></code> object returned by <a data-link-type="dfn" href="#dfn-filter-buffer-by-name-and-type" id="ref-for-dfn-filter-buffer-by-name-and-type①">filter buffer by name and type</a> algorithm with <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⑧">this</a>’s <a data-link-type="dfn" href="#entry-list" id="ref-for-entry-list①">entry list</a>,
+   <p>Returns a <code class="idl"><a data-link-type="idl" href="#typedefdef-performanceentrylist" id="ref-for-typedefdef-performanceentrylist①③">PerformanceEntryList</a></code> object returned by <a data-link-type="dfn" href="#dfn-filter-buffer-by-name-and-type" id="ref-for-dfn-filter-buffer-by-name-and-type①">filter buffer by name and type</a> algorithm with <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⑨">this</a>’s <a data-link-type="dfn" href="#entry-list" id="ref-for-entry-list①">entry list</a>,
 <var>name</var> set to <code>null</code>, and <var>type</var> set to the
 method’s input <code>type</code> parameter.</p>
    <h5 class="heading settled" data-level="4.2.2.3" id="performanceobserverentrylist-getentriesbyname-method"><span class="secno">4.2.2.3. </span><span class="bs-old-id" id="idl-def-performanceobserverentrylist-getentriesbyname-name-type"></span><span class="bs-old-id" id="getentriesbyname-method-0"></span><span class="content"><code class="idl"><a data-link-type="idl" href="#dom-performanceobserverentrylist-getentriesbyname" id="ref-for-dom-performanceobserverentrylist-getentriesbyname">getEntriesByName()</a></code> method</span><a class="self-link" href="#performanceobserverentrylist-getentriesbyname-method"></a></h5>
-   <p>Returns a <code class="idl"><a data-link-type="idl" href="#typedefdef-performanceentrylist" id="ref-for-typedefdef-performanceentrylist①④">PerformanceEntryList</a></code> object returned by <a data-link-type="dfn" href="#dfn-filter-buffer-by-name-and-type" id="ref-for-dfn-filter-buffer-by-name-and-type②">filter buffer by name and type</a> algorithm with <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this①⑨">this</a>’s <a data-link-type="dfn" href="#entry-list" id="ref-for-entry-list②">entry list</a>,
+   <p>Returns a <code class="idl"><a data-link-type="idl" href="#typedefdef-performanceentrylist" id="ref-for-typedefdef-performanceentrylist①④">PerformanceEntryList</a></code> object returned by <a data-link-type="dfn" href="#dfn-filter-buffer-by-name-and-type" id="ref-for-dfn-filter-buffer-by-name-and-type②">filter buffer by name and type</a> algorithm with <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②⓪">this</a>’s <a data-link-type="dfn" href="#entry-list" id="ref-for-entry-list②">entry list</a>,
 <var>name</var> set to the method input <code>name</code> parameter, and
 <var>type</var> set to <code>null</code> if optional <code>entryType</code> is omitted,
 or set to the method’s input <code>type</code> parameter otherwise.</p>
    <h3 class="heading settled" data-level="4.3" id="takerecords-method"><span class="secno">4.3. </span><span class="bs-old-id" id="idl-def-performanceobserver-takerecords"></span><span class="content"><code class="idl"><a data-link-type="idl" href="#dom-performanceobserver-takerecords" id="ref-for-dom-performanceobserver-takerecords">takeRecords()</a></code> method</span><a class="self-link" href="#takerecords-method"></a></h3>
-   <p>The <code class="idl"><a data-link-type="idl" href="#dom-performanceobserver-takerecords" id="ref-for-dom-performanceobserver-takerecords①">takeRecords()</a></code> method must return a copy of <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②⓪">this</a>’s
-<a data-link-type="dfn" href="#observer-buffer" id="ref-for-observer-buffer①">observer buffer</a>, and also empty <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②①">this</a>’s <a data-link-type="dfn" href="#observer-buffer" id="ref-for-observer-buffer②">observer buffer</a>.</p>
+   <p>The <code class="idl"><a data-link-type="idl" href="#dom-performanceobserver-takerecords" id="ref-for-dom-performanceobserver-takerecords①">takeRecords()</a></code> method must return a copy of <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②①">this</a>’s
+<a data-link-type="dfn" href="#observer-buffer" id="ref-for-observer-buffer①">observer buffer</a>, and also empty <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②②">this</a>’s <a data-link-type="dfn" href="#observer-buffer" id="ref-for-observer-buffer②">observer buffer</a>.</p>
    <h3 class="heading settled" data-level="4.4" id="disconnect-method"><span class="secno">4.4. </span><span class="bs-old-id" id="idl-def-performanceobserver-disconnect"></span><span class="content"><code class="idl"><a data-link-type="idl" href="#dom-performanceobserver-disconnect" id="ref-for-dom-performanceobserver-disconnect">disconnect()</a></code> method</span><a class="self-link" href="#disconnect-method"></a></h3>
    <p>The <code class="idl"><a data-link-type="idl" href="#dom-performanceobserver-disconnect" id="ref-for-dom-performanceobserver-disconnect①">disconnect()</a></code> method must do the following:</p>
    <ol>
-    <li>Remove <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②②">this</a> from the <a data-link-type="dfn" href="#list-of-registered-performance-observer-objects" id="ref-for-list-of-registered-performance-observer-objects④">list of registered performance observer objects</a> of <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global①">relevant global object</a>.
-    <li>Empty <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②③">this</a>’s <a data-link-type="dfn" href="#observer-buffer" id="ref-for-observer-buffer③">observer buffer</a>.
-    <li>Empty <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②④">this</a>’s <a data-link-type="dfn" href="#options-list" id="ref-for-options-list⑥">options list</a>.
+    <li>Remove <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②③">this</a> from the <a data-link-type="dfn" href="#list-of-registered-performance-observer-objects" id="ref-for-list-of-registered-performance-observer-objects④">list of registered performance observer objects</a> of <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global③">relevant global object</a>.
+    <li>Empty <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②④">this</a>’s <a data-link-type="dfn" href="#observer-buffer" id="ref-for-observer-buffer③">observer buffer</a>.
+    <li>Empty <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②⑤">this</a>’s <a data-link-type="dfn" href="#options-list" id="ref-for-options-list⑥">options list</a>.
    </ol>
    <h3 class="heading settled" data-level="4.5" id="supportedentrytypes-attribute"><span class="secno">4.5. </span><span class="bs-old-id" id="idl-def-performanceobserver-supportedentrytypes"></span><span class="content"><code class="idl"><a data-link-type="idl" href="#dom-performanceobserver-supportedentrytypes" id="ref-for-dom-performanceobserver-supportedentrytypes">supportedEntryTypes</a></code> attribute</span><a class="self-link" href="#supportedentrytypes-attribute"></a></h3>
    <p>Each <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#global-object" id="ref-for-global-object①">global object</a> has an associated <dfn class="dfn-paneled" data-dfn-type="dfn" data-lt="frozen array of supported entry types" data-noexport id="frozen-array-of-supported-entry-types"><span class="bs-old-id" id="dfn-frozen-array-of-supported-entry-types"></span>frozen array of supported entry
@@ -1419,31 +1441,14 @@ entry types are supported by the user agent.</p>
    <p>To <dfn class="dfn-paneled" data-dfn-type="dfn" data-export id="dfn-queue-a-performanceentry">queue a PerformanceEntry</dfn> (<var>newEntry</var>), run
 these steps:</p>
    <ol>
-    <li>
-     If <var>newEntry</var>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-id" id="ref-for-dom-performanceentry-id">id</a></code> is unset:
-    
-     <ol>
-      <li>Let <var>id</var> be the result of running <a data-link-type="dfn" href="#generate-an-id" id="ref-for-generate-an-id">generate an id</a> for <var>newEntry</var>.
-      <li>Set <var>newEntry</var>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-id" id="ref-for-dom-performanceentry-id①">id</a></code> to <var>id</var>.
-     </ol>
     <li>Let <var>interested observers</var> be an initially empty set of
   <code class="idl"><a data-link-type="idl" href="#performanceobserver" id="ref-for-performanceobserver①⑤">PerformanceObserver</a></code> objects.
   
     <li>Let <var>entryType</var> be <var>newEntry</var>’s
   <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-entrytype" id="ref-for-dom-performanceentry-entrytype②">entryType</a></code> value.
   
-    <li>Let <var>relevantGlobal</var> be <var>newEntry</var>’s <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global②">relevant global object</a>.
+    <li>Let <var>relevantGlobal</var> be <var>newEntry</var>’s <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global④">relevant global object</a>.
   
-    <li>
-     If <var>relevantGlobal</var> has an <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window" id="ref-for-concept-document-window">associated document</a>:
-    
-     <ol>
-      <li>Set <var>newEntry</var>’s
-      <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid①">navigationId</a></code> to the value of
-      <var>relevantGlobal</var>’s <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window" id="ref-for-concept-document-window①">associated document</a>’s <a data-link-type="dfn" href="#most-recent-navigation" id="ref-for-most-recent-navigation">most recent navigation</a>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-id" id="ref-for-dom-performanceentry-id②">id</a></code>.
-     </ol>
-    <li>Otherwise, set <var>newEntry</var>’s
-  <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid②">navigationId</a></code> to null.
     <li>
      For each <a data-link-type="dfn" href="#registered-performance-observer" id="ref-for-registered-performance-observer④">registered performance observer</a> <var>regObs</var> in
   <var>relevantGlobal</var>’s <a data-link-type="dfn" href="#list-of-registered-performance-observer-objects" id="ref-for-list-of-registered-performance-observer-objects⑤">list of registered performance observer objects</a>:
@@ -1489,23 +1494,22 @@ these steps:</p>
   <var>relevantGlobal</var> as input.
   
    </ol>
-   <h3 class="heading settled" data-level="5.2" id="queue-a-navigation-performanceentry"><span class="secno">5.2. </span><span class="content">Queue a navigation <code>PerformanceEntry</code></span><a class="self-link" href="#queue-a-navigation-performanceentry"></a></h3>
-   <p>To <dfn class="dfn-paneled" data-dfn-type="dfn" data-export id="dfn-queue-a-navigation-performanceentry">queue a navigation PerformanceEntry</dfn> (<var>newEntry</var>), run
+   <h3 class="heading settled" data-level="5.2" id="increment-the-current-navigation-id"><span class="secno">5.2. </span><span class="content">Increment the current navigation id</span><a class="self-link" href="#increment-the-current-navigation-id"></a></h3>
+   <p>To <dfn class="dfn-paneled" data-dfn-type="dfn" data-export id="dfn-increment-the-current-navigation-id">increment the current navigation id</dfn> given a <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window③">Window</a></code> <var>window</var>, run
 these steps:</p>
    <ol>
-    <li>Let <var>id</var> be the result of running <a data-link-type="dfn" href="#generate-an-id" id="ref-for-generate-an-id①">generate an id</a> for <var>newEntry</var>.
-    <li>Let <var>relevantGlobal</var> be <var>newEntry</var>’s <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global③">relevant global object</a>.
+    <li>Let <var>newId</var> be <var>window</var>’s <a data-link-type="dfn" href="#dfn-current-navigation-id" id="ref-for-dfn-current-navigation-id③">current navigation id</a> plus
+  <var>window</var>’s <a data-link-type="dfn" href="#dfn-navigation-id-increment" id="ref-for-dfn-navigation-id-increment">navigation id increment</a>.
   
-    <li>Set <var>newEntry</var>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-id" id="ref-for-dom-performanceentry-id③">id</a></code> to <var>id</var>.
-    <li>Set <var>newEntry</var>’s <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid③">navigationId</a></code> to <var>id</var>.
-    <li>
-     If <var>relevantGlobal</var> has an <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window" id="ref-for-concept-document-window②">associated document</a>:
-    
-     <ol>
-      <li>Set <var>relevantGlobal</var>’s <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window" id="ref-for-concept-document-window③">associated document</a>’s <a data-link-type="dfn" href="#most-recent-navigation" id="ref-for-most-recent-navigation①">most recent navigation</a> to <var>newEntry</var>.
-     </ol>
-    <li><a data-link-type="dfn" href="#dfn-queue-a-performanceentry" id="ref-for-dfn-queue-a-performanceentry">Queue a PerformanceEntry</a> with <var>newEntry</var> as input.
+    <li>If <var>newId</var> is greater than 2<sup>53</sup> − 1, set <var>newId</var> to a
+  random integer between 100 and 10000 (inclusive).
+  
+    <li>Set <var>window</var>’s <a data-link-type="dfn" href="#dfn-current-navigation-id" id="ref-for-dfn-current-navigation-id④">current navigation id</a> to <var>newId</var>.
+  
    </ol>
+   <p class="note" role="note">Other specifications defining navigation-like lifecycle transitions within a
+<code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window④">Window</a></code> (such as back/forward cache restorations or same-document soft navigations) call this
+algorithm to advance <code class="idl"><a data-link-type="idl" href="#dom-performanceentry-navigationid" id="ref-for-dom-performanceentry-navigationid⑤">navigationId</a></code> for subsequent entries.</p>
    <h3 class="heading settled" data-level="5.3" id="queue-the-performanceobserver-task"><span class="secno">5.3. </span><span class="content">Queue the PerformanceObserver task</span><a class="self-link" href="#queue-the-performanceobserver-task"></a></h3>
    <p>When asked to <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="dfn-queue-the-performanceobserver-task">queue the PerformanceObserver task</dfn>, given
 <var>relevantGlobal</var> as input, run the following steps:</p>
@@ -1595,7 +1599,7 @@ following steps:</p>
     <li>Let <var>result</var> be an initially empty <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#list" id="ref-for-list">list</a>.
   
     <li>Let <var>map</var> be the <a data-link-type="dfn" href="#performance-entry-buffer-map" id="ref-for-performance-entry-buffer-map②">performance entry buffer map</a>
-  associated with the <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global④">relevant global object</a> of <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②⑤">this</a>.
+  associated with the <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global⑤">relevant global object</a> of <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this②⑥">this</a>.
   
     <li>Let <var>tuple list</var> be an empty <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#list" id="ref-for-list①">list</a>.
   
@@ -1634,7 +1638,7 @@ as inputs, run the following steps:</p>
     <li>Let <var>result</var> be an initially empty <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#list" id="ref-for-list②">list</a>.
   
     <li>
-     For each <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry⑨">PerformanceEntry</a></code> <var>entry</var> in
+     For each <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry①①">PerformanceEntry</a></code> <var>entry</var> in
   <var>buffer</var>, run the following steps:
     
      <ol>
@@ -1667,24 +1671,6 @@ steps:</p>
     <li>Increase <var>tuple</var>’s <a data-link-type="dfn" href="#dropped-entries-count" id="ref-for-dropped-entries-count①">dropped entries count</a> by 1.
     <li>Return true.
    </ol>
-   <h3 class="heading settled" data-level="5.7" id="generate-a-performance-entry-id"><span class="secno">5.7. </span><span class="content">Generate a Performance Entry id</span><a class="self-link" href="#generate-a-performance-entry-id"></a></h3>
-   <p>When asked to <dfn class="dfn-paneled" data-dfn-type="dfn" data-export id="generate-an-id"><span class="bs-old-id" id="dfn-generate-an-id"></span>generate an id</dfn> for a
-<code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry①⓪">PerformanceEntry</a></code> <var>entry</var>, run the following steps:</p>
-   <ol>
-    <li>Let <var>relevantGlobal</var> be <var>entry</var>’s <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global" id="ref-for-concept-relevant-global⑤">relevant global object</a>.
-  
-    <li>Increase <var>relevantGlobal</var>’s <a data-link-type="dfn" href="#last-performance-entry-id" id="ref-for-last-performance-entry-id">last performance entry id</a> by a small number chosen by the user agent.
-    <li>Return <var>relevantGlobal</var>’s <a data-link-type="dfn" href="#last-performance-entry-id" id="ref-for-last-performance-entry-id①">last performance entry id</a>.
-
-   </ol>
-   <p>A user agent may choose to increase the <a data-link-type="dfn" href="#last-performance-entry-id" id="ref-for-last-performance-entry-id②">last performance entry id</a> by a small random integer every time. A user agent must not pick
-a single global random integer and increase the <a data-link-type="dfn" href="#last-performance-entry-id" id="ref-for-last-performance-entry-id③">last performance entry id</a> of all global objects by that amount because this could introduce
-cross origin leaks.
-</p>
-   <p class="note" role="note">The <a data-link-type="dfn" href="#last-performance-entry-id" id="ref-for-last-performance-entry-id④">last performance entry id</a> has an initial random
-value, and is increased by a small number chosen by the user agent instead
-of 1 to discourage developers from considering it as a counter of the
-number of entries that have been generated in the web application.</p>
    <h2 class="heading informative settled" data-level="6" id="privacy"><span class="secno">6. </span><span class="content">Privacy Considerations</span><a class="self-link" href="#privacy"></a></h2>
    
 <em>This section is non-normative.</em>
@@ -1694,15 +1680,12 @@ number of entries that have been generated in the web application.</p>
   refer to <a data-link-type="biblio" href="#biblio-hr-time-3" title="High Resolution Time">[HR-TIME-3]</a> for privacy considerations of exposing high-resoluting timing
   information. Each new specification introducing new performance entries should have its own
   privacy considerations as well.</span></p>
-   <p>The <a data-link-type="dfn" href="#last-performance-entry-id" id="ref-for-last-performance-entry-id⑤">last performance entry id</a> is deliberately initialized to a
-  random value, and is incremented by another small value every time a new
-  <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry①①">PerformanceEntry</a></code> is queued. <span class="allow-2119">User agents may choose to use a consistent
-  increment for all users, or may pick a different increment for each
-  <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#global-object" id="ref-for-global-object②">global object</a>, or may choose a new random increment for each
-  <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry①②">PerformanceEntry</a></code>. However, in order to prevent cross-origin leaks, and
-  ensure that this does not enable fingerprinting, user agents must not just
-  pick a unique random integer, and use it as a consistent increment for all
-  <code class="idl"><a data-link-type="idl" href="#performanceentry" id="ref-for-performanceentry①③">PerformanceEntry</a></code> objects across all <a data-link-type="dfn" href="https://html.spec.whatwg.org/multipage/webappapis.html#global-object" id="ref-for-global-object③">global objects</a>.</span></p>
+   <p>Each <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window⑤">Window</a></code>’s <a data-link-type="dfn" href="#dfn-current-navigation-id" id="ref-for-dfn-current-navigation-id⑤">current navigation id</a> is deliberately initialized to a random
+  integer and incremented by a small positive integer chosen by the user agent. <span class="allow-2119">User agents
+  may choose to use a consistent increment for all users, or may pick a different increment for
+  each <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window⑥">Window</a></code>. However, to prevent cross-origin leaks and avoid enabling fingerprinting, user
+  agents must not share navigation id state across different <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window⑦">Window</a></code> objects, and must not
+  pick a unique per-user random increment reused across all <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#window" id="ref-for-window⑧">Window</a></code> objects.</span></p>
    <h2 class="heading informative settled" data-level="7" id="security"><span class="secno">7. </span><span class="content">Security Considerations</span><a class="self-link" href="#security"></a></h2>
    
 <em>This section is non-normative.</em>
@@ -1787,6 +1770,7 @@ Zhiheng Wang, for their contributions to this work.</p>
      <li><a href="#dom-performanceobserverinit-buffered">dict-member for PerformanceObserverInit</a><span>, in § 4.2.1</span>
     </ul>
    <li><a href="#dom-performanceobserver-performanceobserver">constructor(callback)</a><span>, in § 4</span>
+   <li><a href="#dfn-current-navigation-id">current navigation id</a><span>, in § 2</span>
    <li><a href="#dfn-determine-if-a-performance-entry-buffer-is-full">determine if a performance entry buffer is full</a><span>, in § 5.6</span>
    <li><a href="#dom-performanceobserver-disconnect">disconnect()</a><span>, in § 4</span>
    <li><a href="#dropped-entries-count">dropped entries count</a><span>, in § 2</span>
@@ -1809,7 +1793,6 @@ Zhiheng Wang, for their contributions to this work.</p>
    <li><a href="#dfn-filter-buffer-by-name-and-type">filter buffer by name and type</a><span>, in § 5.5</span>
    <li><a href="#dfn-filter-buffer-map-by-name-and-type">filter buffer map by name and type</a><span>, in § 5.4</span>
    <li><a href="#frozen-array-of-supported-entry-types">frozen array of supported entry types</a><span>, in § 4.5</span>
-   <li><a href="#generate-an-id">generate an id</a><span>, in § 5.7</span>
    <li>
     getEntries()
     <ul>
@@ -1834,14 +1817,14 @@ Zhiheng Wang, for their contributions to this work.</p>
      <li><a href="#dom-performance-getentriesbytype">method for Performance</a><span>, in § 2.1</span>
      <li><a href="#dom-performanceobserverentrylist-getentriesbytype">method for PerformanceObserverEntryList</a><span>, in § 4.2.2</span>
     </ul>
-   <li><a href="#dom-performanceentry-id">id</a><span>, in § 3</span>
+   <li><a href="#dfn-increment-the-current-navigation-id">increment the current navigation id</a><span>, in § 5.2</span>
    <li><a href="#initialize-a-performanceentry">initialize a PerformanceEntry</a><span>, in § 3</span>
-   <li><a href="#last-performance-entry-id">last performance entry id</a><span>, in § 2</span>
    <li><a href="#list-of-registered-performance-observer-objects">list of registered performance observer objects</a><span>, in § 2</span>
    <li><a href="#maxbuffersize">maxBufferSize</a><span>, in § 2</span>
-   <li><a href="#most-recent-navigation">most recent navigation</a><span>, in § 2</span>
    <li><a href="#dom-performanceentry-name">name</a><span>, in § 3</span>
+   <li><a href="#dfn-navigation-id">navigation id</a><span>, in § 3</span>
    <li><a href="#dom-performanceentry-navigationid">navigationId</a><span>, in § 3</span>
+   <li><a href="#dfn-navigation-id-increment">navigation id increment</a><span>, in § 2</span>
    <li><a href="#dom-performanceobserver-observe">observe()</a><span>, in § 4</span>
    <li><a href="#dom-performanceobserver-observe">observe(options)</a><span>, in § 4</span>
    <li><a href="#observer">observer</a><span>, in § 4</span>
@@ -1867,7 +1850,6 @@ Zhiheng Wang, for their contributions to this work.</p>
    <li><a href="#performance-observer-task-queued-flag">performance observer task queued flag</a><span>, in § 2</span>
    <li><a href="#performance-timeline">Performance Timeline</a><span>, in § 2</span>
    <li><a href="#dfn-performance-timeline-task-source">performance timeline task source</a><span>, in § 5.3</span>
-   <li><a href="#dfn-queue-a-navigation-performanceentry">queue a navigation PerformanceEntry</a><span>, in § 5.2</span>
    <li><a href="#dfn-queue-a-performanceentry">queue a PerformanceEntry</a><span>, in § 5.1</span>
    <li><a href="#dfn-queue-the-performanceobserver-task">queue the PerformanceObserver task</a><span>, in § 5.3</span>
    <li><a href="#registered-performance-observer">registered performance observer</a><span>, in § 4</span>
@@ -1888,11 +1870,6 @@ Zhiheng Wang, for their contributions to this work.</p>
   <h3 class="heading no-num no-ref settled" id="index-defined-elsewhere"><span class="content">Terms defined by reference</span><a class="self-link" href="#index-defined-elsewhere"></a></h3>
   <ul class="index">
    <li>
-    <a data-link-type="biblio">[DOM]</a> defines the following terms:
-    <ul>
-     <li><span class="dfn-paneled" id="85394472">Document</span>
-    </ul>
-   <li>
     <a data-link-type="biblio">[HR-TIME-3]</a> defines the following terms:
     <ul>
      <li><span class="dfn-paneled" id="00c8c5e6">DOMHighResTimeStamp</span>
@@ -1901,7 +1878,8 @@ Zhiheng Wang, for their contributions to this work.</p>
    <li>
     <a data-link-type="biblio">[HTML]</a> defines the following terms:
     <ul>
-     <li><span class="dfn-paneled" id="3349d69f">associated document</span>
+     <li><span class="dfn-paneled" id="5d7209e9">Window</span>
+     <li><span class="dfn-paneled" id="83c59a3a">WorkerGlobalScope</span>
      <li><span class="dfn-paneled" id="4b6086d7">global object</span>
      <li><span class="dfn-paneled" id="9a517a7d">queue a task</span>
      <li><span class="dfn-paneled" id="e99bd18e">relevant global object</span>
@@ -1951,8 +1929,6 @@ Zhiheng Wang, for their contributions to this work.</p>
   <h2 class="heading no-num no-ref settled" id="references"><span class="content">References</span><a class="self-link" href="#references"></a></h2>
   <h3 class="heading no-num no-ref settled" id="normative"><span class="content">Normative References</span><a class="self-link" href="#normative"></a></h3>
   <dl>
-   <dt id="biblio-dom">[DOM]
-   <dd>Anne van Kesteren. <a href="https://dom.spec.whatwg.org/"><cite>DOM Standard</cite></a>. Living Standard. URL: <a href="https://dom.spec.whatwg.org/">https://dom.spec.whatwg.org/</a>
    <dt id="biblio-hr-time-3">[HR-TIME-3]
    <dd>Yoav Weiss. <a href="https://w3c.github.io/hr-time/"><cite>High Resolution Time</cite></a>. URL: <a href="https://w3c.github.io/hr-time/">https://w3c.github.io/hr-time/</a>
    <dt id="biblio-html">[HTML]
@@ -1989,7 +1965,6 @@ Zhiheng Wang, for their contributions to this work.</p>
 
 [<a class="idl-code" data-link-type="extended-attribute" href="https://webidl.spec.whatwg.org/#Exposed"><c- g>Exposed</c-></a>=(<c- n>Window</c->,<c- n>Worker</c->)]
 <c- b>interface</c-> <a href="#performanceentry"><code><c- g>PerformanceEntry</c-></code></a> {
-  <c- b>readonly</c->    <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-unsigned-long-long"><c- b>unsigned</c-> <c- b>long</c-> <c- b>long</c-></a>  <a data-readonly data-type="unsigned long long" href="#dom-performanceentry-id"><code><c- g>id</c-></code></a>;
   <c- b>readonly</c->    <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString"><c- b>DOMString</c-></a>           <a class="idl-code" data-link-type="attribute" data-readonly data-type="DOMString" href="#dom-performanceentry-name"><c- g>name</c-></a>;
   <c- b>readonly</c->    <c- b>attribute</c-> <a class="idl-code" data-link-type="interface" href="https://webidl.spec.whatwg.org/#idl-DOMString"><c- b>DOMString</c-></a>           <a class="idl-code" data-link-type="attribute" data-readonly data-type="DOMString" href="#dom-performanceentry-entrytype"><c- g>entryType</c-></a>;
   <c- b>readonly</c->    <c- b>attribute</c-> <a data-link-type="idl-name" href="https://w3c.github.io/hr-time/#typedefdef-domhighrestimestamp"><c- n>DOMHighResTimeStamp</c-></a> <a class="idl-code" data-link-type="attribute" data-readonly data-type="DOMHighResTimeStamp" href="#dom-performanceentry-starttime"><c- g>startTime</c-></a>;
@@ -2229,11 +2204,11 @@ function parseHTML(markup) {
 {
 let dfnPanelData = {
 "00c8c5e6": {"dfnID":"00c8c5e6","dfnText":"DOMHighResTimeStamp","external":true,"refSections":[{"refs":[{"id":"ref-for-typedefdef-domhighrestimestamp"},{"id":"ref-for-typedefdef-domhighrestimestamp\u2460"},{"id":"ref-for-typedefdef-domhighrestimestamp\u2461"},{"id":"ref-for-typedefdef-domhighrestimestamp\u2462"},{"id":"ref-for-typedefdef-domhighrestimestamp\u2463"},{"id":"ref-for-typedefdef-domhighrestimestamp\u2464"},{"id":"ref-for-typedefdef-domhighrestimestamp\u2465"}],"title":"3. The PerformanceEntry interface"}],"url":"https://w3c.github.io/hr-time/#typedefdef-domhighrestimestamp"},
-"3349d69f": {"dfnID":"3349d69f","dfnText":"associated document","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-document-window"},{"id":"ref-for-concept-document-window\u2460"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-concept-document-window\u2461"},{"id":"ref-for-concept-document-window\u2462"}],"title":"5.2. Queue a navigation PerformanceEntry"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window"},
-"4013a022": {"dfnID":"4013a022","dfnText":"this","external":true,"refSections":[{"refs":[{"id":"ref-for-this"},{"id":"ref-for-this\u2460"},{"id":"ref-for-this\u2461"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-this\u2462"},{"id":"ref-for-this\u2463"},{"id":"ref-for-this\u2464"},{"id":"ref-for-this\u2465"},{"id":"ref-for-this\u2466"},{"id":"ref-for-this\u2467"},{"id":"ref-for-this\u2468"},{"id":"ref-for-this\u2460\u24ea"},{"id":"ref-for-this\u2460\u2460"},{"id":"ref-for-this\u2460\u2461"},{"id":"ref-for-this\u2460\u2462"},{"id":"ref-for-this\u2460\u2463"},{"id":"ref-for-this\u2460\u2464"},{"id":"ref-for-this\u2460\u2465"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-this\u2460\u2466"}],"title":"4.2.2.1. getEntries() method"},{"refs":[{"id":"ref-for-this\u2460\u2467"}],"title":"4.2.2.2. getEntriesByType() method"},{"refs":[{"id":"ref-for-this\u2460\u2468"}],"title":"4.2.2.3. getEntriesByName() method"},{"refs":[{"id":"ref-for-this\u2461\u24ea"},{"id":"ref-for-this\u2461\u2460"}],"title":"4.3. takeRecords() method"},{"refs":[{"id":"ref-for-this\u2461\u2461"},{"id":"ref-for-this\u2461\u2462"},{"id":"ref-for-this\u2461\u2463"}],"title":"4.4. disconnect() method"},{"refs":[{"id":"ref-for-this\u2461\u2464"}],"title":"5.4. Filter buffer map by name and type"}],"url":"https://webidl.spec.whatwg.org/#this"},
-"4b6086d7": {"dfnID":"4b6086d7","dfnText":"global object","external":true,"refSections":[{"refs":[{"id":"ref-for-global-object"}],"title":"2. \n  Performance Timeline\n"},{"refs":[{"id":"ref-for-global-object\u2460"}],"title":"4.5. supportedEntryTypes attribute"},{"refs":[{"id":"ref-for-global-object\u2461"},{"id":"ref-for-global-object\u2462"}],"title":"6. Privacy Considerations"}],"url":"https://html.spec.whatwg.org/multipage/webappapis.html#global-object"},
+"4013a022": {"dfnID":"4013a022","dfnText":"this","external":true,"refSections":[{"refs":[{"id":"ref-for-this"},{"id":"ref-for-this\u2460"},{"id":"ref-for-this\u2461"},{"id":"ref-for-this\u2462"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-this\u2463"},{"id":"ref-for-this\u2464"},{"id":"ref-for-this\u2465"},{"id":"ref-for-this\u2466"},{"id":"ref-for-this\u2467"},{"id":"ref-for-this\u2468"},{"id":"ref-for-this\u2460\u24ea"},{"id":"ref-for-this\u2460\u2460"},{"id":"ref-for-this\u2460\u2461"},{"id":"ref-for-this\u2460\u2462"},{"id":"ref-for-this\u2460\u2463"},{"id":"ref-for-this\u2460\u2464"},{"id":"ref-for-this\u2460\u2465"},{"id":"ref-for-this\u2460\u2466"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-this\u2460\u2467"}],"title":"4.2.2.1. getEntries() method"},{"refs":[{"id":"ref-for-this\u2460\u2468"}],"title":"4.2.2.2. getEntriesByType() method"},{"refs":[{"id":"ref-for-this\u2461\u24ea"}],"title":"4.2.2.3. getEntriesByName() method"},{"refs":[{"id":"ref-for-this\u2461\u2460"},{"id":"ref-for-this\u2461\u2461"}],"title":"4.3. takeRecords() method"},{"refs":[{"id":"ref-for-this\u2461\u2462"},{"id":"ref-for-this\u2461\u2463"},{"id":"ref-for-this\u2461\u2464"}],"title":"4.4. disconnect() method"},{"refs":[{"id":"ref-for-this\u2461\u2465"}],"title":"5.4. Filter buffer map by name and type"}],"url":"https://webidl.spec.whatwg.org/#this"},
+"4b6086d7": {"dfnID":"4b6086d7","dfnText":"global object","external":true,"refSections":[{"refs":[{"id":"ref-for-global-object"}],"title":"2. \n  Performance Timeline\n"},{"refs":[{"id":"ref-for-global-object\u2460"}],"title":"4.5. supportedEntryTypes attribute"}],"url":"https://html.spec.whatwg.org/multipage/webappapis.html#global-object"},
 "53275e46": {"dfnID":"53275e46","dfnText":"append","external":true,"refSections":[{"refs":[{"id":"ref-for-list-append"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-list-append\u2460"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-list-append\u2461"}],"title":"5.4. Filter buffer map by name and type"},{"refs":[{"id":"ref-for-list-append\u2462"}],"title":"5.5. Filter buffer by name and type"}],"url":"https://infra.spec.whatwg.org/#list-append"},
 "5372cca8": {"dfnID":"5372cca8","dfnText":"boolean","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-boolean"}],"title":"4.2.1. PerformanceObserverInit dictionary"}],"url":"https://webidl.spec.whatwg.org/#idl-boolean"},
+"5d7209e9": {"dfnID":"5d7209e9","dfnText":"Window","external":true,"refSections":[{"refs":[{"id":"ref-for-window"}],"title":"2. \n  Performance Timeline\n"},{"refs":[{"id":"ref-for-window\u2460"},{"id":"ref-for-window\u2461"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-window\u2462"},{"id":"ref-for-window\u2463"}],"title":"5.2. Increment the current navigation id"},{"refs":[{"id":"ref-for-window\u2464"},{"id":"ref-for-window\u2465"},{"id":"ref-for-window\u2466"},{"id":"ref-for-window\u2467"}],"title":"6. Privacy Considerations"}],"url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#window"},
 "5f90bbfb": {"dfnID":"5f90bbfb","dfnText":"undefined","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-undefined"},{"id":"ref-for-idl-undefined\u2460"},{"id":"ref-for-idl-undefined\u2461"}],"title":"4. The PerformanceObserver interface"}],"url":"https://webidl.spec.whatwg.org/#idl-undefined"},
 "649608b9": {"dfnID":"649608b9","dfnText":"list","external":true,"refSections":[{"refs":[{"id":"ref-for-list"},{"id":"ref-for-list\u2460"}],"title":"5.4. Filter buffer map by name and type"},{"refs":[{"id":"ref-for-list\u2461"}],"title":"5.5. Filter buffer by name and type"}],"url":"https://infra.spec.whatwg.org/#list"},
 "71dc81f6": {"dfnID":"71dc81f6","dfnText":"registry","external":true,"refSections":[{"refs":[{"id":"ref-for-registry"},{"id":"ref-for-registry\u2460"}],"title":"2. \n  Performance Timeline\n"},{"refs":[{"id":"ref-for-registry\u2461"},{"id":"ref-for-registry\u2462"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-registry\u2463"}],"title":"4.5. supportedEntryTypes attribute"}],"url":"https://w3c.github.io/timing-entrytypes-registry/#registry"},
@@ -2241,8 +2216,8 @@ let dfnPanelData = {
 "7a87d819": {"dfnID":"7a87d819","dfnText":"is","external":true,"refSections":[{"refs":[{"id":"ref-for-string-is"},{"id":"ref-for-string-is\u2460"}],"title":"5.5. Filter buffer by name and type"}],"url":"https://infra.spec.whatwg.org/#string-is"},
 "802b0fdd": {"dfnID":"802b0fdd","dfnText":"value","external":true,"refSections":[{"refs":[{"id":"ref-for-map-value"}],"title":"2. \n  Performance Timeline\n"}],"url":"https://infra.spec.whatwg.org/#map-value"},
 "82ca3efc": {"dfnID":"82ca3efc","dfnText":"TypeError","external":true,"refSections":[{"refs":[{"id":"ref-for-exceptiondef-typeerror"},{"id":"ref-for-exceptiondef-typeerror\u2460"}],"title":"4.2. observe() method"}],"url":"https://webidl.spec.whatwg.org/#exceptiondef-typeerror"},
+"83c59a3a": {"dfnID":"83c59a3a","dfnText":"WorkerGlobalScope","external":true,"refSections":[{"refs":[{"id":"ref-for-workerglobalscope"}],"title":"3. The PerformanceEntry interface"}],"url":"https://html.spec.whatwg.org/multipage/workers.html#workerglobalscope"},
 "84b454ff": {"dfnID":"84b454ff","dfnText":"ordered map","external":true,"refSections":[{"refs":[{"id":"ref-for-ordered-map"},{"id":"ref-for-ordered-map\u2460"}],"title":"2. \n  Performance Timeline\n"}],"url":"https://infra.spec.whatwg.org/#ordered-map"},
-"85394472": {"dfnID":"85394472","dfnText":"Document","external":true,"refSections":[{"refs":[{"id":"ref-for-document"}],"title":"2. \n  Performance Timeline\n"}],"url":"https://dom.spec.whatwg.org/#document"},
 "8855a9aa": {"dfnID":"8855a9aa","dfnText":"DOMString","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-DOMString"},{"id":"ref-for-idl-DOMString\u2460"},{"id":"ref-for-idl-DOMString\u2461"}],"title":"2.1. Extensions to the Performance interface"},{"refs":[{"id":"ref-for-idl-DOMString\u2462"},{"id":"ref-for-idl-DOMString\u2463"},{"id":"ref-for-idl-DOMString\u2464"},{"id":"ref-for-idl-DOMString\u2465"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-idl-DOMString\u2466"}],"title":"4. The PerformanceObserver interface"},{"refs":[{"id":"ref-for-idl-DOMString\u2467"},{"id":"ref-for-idl-DOMString\u2468"}],"title":"4.2.1. PerformanceObserverInit dictionary"},{"refs":[{"id":"ref-for-idl-DOMString\u2460\u24ea"},{"id":"ref-for-idl-DOMString\u2460\u2460"},{"id":"ref-for-idl-DOMString\u2460\u2461"}],"title":"4.2.2. PerformanceObserverEntryList interface"},{"refs":[{"id":"ref-for-idl-DOMString\u2460\u2462"}],"title":"5.3. Queue the PerformanceObserver task"}],"url":"https://webidl.spec.whatwg.org/#idl-DOMString"},
 "889e932f": {"dfnID":"889e932f","dfnText":"Exposed","external":true,"refSections":[{"refs":[{"id":"ref-for-Exposed"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-Exposed\u2460"}],"title":"4. The PerformanceObserver interface"},{"refs":[{"id":"ref-for-Exposed\u2461"}],"title":"4.2.2. PerformanceObserverEntryList interface"}],"url":"https://webidl.spec.whatwg.org/#Exposed"},
 "984221ca": {"dfnID":"984221ca","dfnText":"struct","external":true,"refSections":[{"refs":[{"id":"ref-for-struct"}],"title":"4. The PerformanceObserver interface"}],"url":"https://infra.spec.whatwg.org/#struct"},
@@ -2260,12 +2235,15 @@ let dfnPanelData = {
 "d5890b17": {"dfnID":"d5890b17","dfnText":"getting the values","external":true,"refSections":[{"refs":[{"id":"ref-for-map-getting-the-values"}],"title":"5.4. Filter buffer map by name and type"}],"url":"https://infra.spec.whatwg.org/#map-getting-the-values"},
 "dc7feabb": {"dfnID":"dc7feabb","dfnText":"default toJSON steps","external":true,"refSections":[{"refs":[{"id":"ref-for-default-tojson-steps"}],"title":"3. The PerformanceEntry interface"}],"url":"https://webidl.spec.whatwg.org/#default-tojson-steps"},
 "dcf5fafa": {"dfnID":"dcf5fafa","dfnText":"FrozenArray","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-frozen-array"}],"title":"4. The PerformanceObserver interface"}],"url":"https://webidl.spec.whatwg.org/#idl-frozen-array"},
+"dfn-current-navigation-id": {"dfnID":"dfn-current-navigation-id","dfnText":"current navigation id","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-current-navigation-id\u2460"}],"title":"2. Performance Timeline"},{"refs":[{"id":"ref-for-dfn-current-navigation-id\u2461"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-dfn-current-navigation-id\u2462"},{"id":"ref-for-dfn-current-navigation-id\u2463"}],"title":"5.2. Increment the current navigation id"},{"refs":[{"id":"ref-for-dfn-current-navigation-id\u2464"}],"title":"6. Privacy Considerations"}],"url":"#dfn-current-navigation-id"},
 "dfn-determine-if-a-performance-entry-buffer-is-full": {"dfnID":"dfn-determine-if-a-performance-entry-buffer-is-full","dfnText":"determine if a performance entry buffer is full","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-determine-if-a-performance-entry-buffer-is-full"}],"title":"5.1. Queue a PerformanceEntry"}],"url":"#dfn-determine-if-a-performance-entry-buffer-is-full"},
 "dfn-filter-buffer-by-name-and-type": {"dfnID":"dfn-filter-buffer-by-name-and-type","dfnText":"filter buffer by name and type","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-filter-buffer-by-name-and-type"}],"title":"4.2.2.1. getEntries() method"},{"refs":[{"id":"ref-for-dfn-filter-buffer-by-name-and-type\u2460"}],"title":"4.2.2.2. getEntriesByType() method"},{"refs":[{"id":"ref-for-dfn-filter-buffer-by-name-and-type\u2461"}],"title":"4.2.2.3. getEntriesByName() method"},{"refs":[{"id":"ref-for-dfn-filter-buffer-by-name-and-type\u2462"}],"title":"5.4. Filter buffer map by name and type"}],"url":"#dfn-filter-buffer-by-name-and-type"},
 "dfn-filter-buffer-map-by-name-and-type": {"dfnID":"dfn-filter-buffer-map-by-name-and-type","dfnText":"filter buffer map by name and type","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-filter-buffer-map-by-name-and-type"}],"title":"2.1.1. getEntries() method"},{"refs":[{"id":"ref-for-dfn-filter-buffer-map-by-name-and-type\u2460"}],"title":"2.1.2. getEntriesByType() method"},{"refs":[{"id":"ref-for-dfn-filter-buffer-map-by-name-and-type\u2461"}],"title":"2.1.3. getEntriesByName() method"}],"url":"#dfn-filter-buffer-map-by-name-and-type"},
+"dfn-increment-the-current-navigation-id": {"dfnID":"dfn-increment-the-current-navigation-id","dfnText":"increment the current navigation id","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-increment-the-current-navigation-id"}],"title":"2. Performance Timeline"}],"url":"#dfn-increment-the-current-navigation-id"},
+"dfn-navigation-id": {"dfnID":"dfn-navigation-id","dfnText":"navigation id","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-navigation-id"},{"id":"ref-for-dfn-navigation-id\u2460"}],"title":"3. The PerformanceEntry interface"}],"url":"#dfn-navigation-id"},
+"dfn-navigation-id-increment": {"dfnID":"dfn-navigation-id-increment","dfnText":"navigation id increment","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-navigation-id-increment"}],"title":"5.2. Increment the current navigation id"}],"url":"#dfn-navigation-id-increment"},
 "dfn-performance-timeline-task-source": {"dfnID":"dfn-performance-timeline-task-source","dfnText":"performance\n    timeline task source","external":false,"refSections":[],"url":"#dfn-performance-timeline-task-source"},
-"dfn-queue-a-navigation-performanceentry": {"dfnID":"dfn-queue-a-navigation-performanceentry","dfnText":"queue a navigation PerformanceEntry","external":false,"refSections":[],"url":"#dfn-queue-a-navigation-performanceentry"},
-"dfn-queue-a-performanceentry": {"dfnID":"dfn-queue-a-performanceentry","dfnText":"queue a PerformanceEntry","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-queue-a-performanceentry"}],"title":"5.2. Queue a navigation PerformanceEntry"}],"url":"#dfn-queue-a-performanceentry"},
+"dfn-queue-a-performanceentry": {"dfnID":"dfn-queue-a-performanceentry","dfnText":"queue a PerformanceEntry","external":false,"refSections":[],"url":"#dfn-queue-a-performanceentry"},
 "dfn-queue-the-performanceobserver-task": {"dfnID":"dfn-queue-the-performanceobserver-task","dfnText":"queue the PerformanceObserver task","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-queue-the-performanceobserver-task"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-dfn-queue-the-performanceobserver-task\u2460"}],"title":"5.1. Queue a PerformanceEntry"}],"url":"#dfn-queue-the-performanceobserver-task"},
 "dictdef-performanceobservercallbackoptions": {"dfnID":"dictdef-performanceobservercallbackoptions","dfnText":"PerformanceObserverCallbackOptions","external":false,"refSections":[{"refs":[{"id":"ref-for-dictdef-performanceobservercallbackoptions"}],"title":"4. The PerformanceObserver interface"},{"refs":[{"id":"ref-for-dictdef-performanceobservercallbackoptions\u2460"}],"title":"4.1. PerformanceObserverCallbackOptions dictionary"},{"refs":[{"id":"ref-for-dictdef-performanceobservercallbackoptions\u2461"}],"title":"5.3. Queue the PerformanceObserver task"}],"url":"#dictdef-performanceobservercallbackoptions"},
 "dictdef-performanceobserverinit": {"dfnID":"dictdef-performanceobserverinit","dfnText":"PerformanceObserverInit","external":false,"refSections":[{"refs":[{"id":"ref-for-dictdef-performanceobserverinit"},{"id":"ref-for-dictdef-performanceobserverinit\u2460"}],"title":"4. The PerformanceObserver interface"},{"refs":[{"id":"ref-for-dictdef-performanceobserverinit\u2461"},{"id":"ref-for-dictdef-performanceobserverinit\u2462"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-dictdef-performanceobserverinit\u2463"}],"title":"4.2.1. PerformanceObserverInit dictionary"},{"refs":[{"id":"ref-for-dictdef-performanceobserverinit\u2464"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-dictdef-performanceobserverinit\u2465"}],"title":"5.3. Queue the PerformanceObserver task"}],"url":"#dictdef-performanceobserverinit"},
@@ -2277,9 +2255,8 @@ let dfnPanelData = {
 "dom-performance-getentriesbytype-type-type": {"dfnID":"dom-performance-getentriesbytype-type-type","dfnText":"type","external":false,"refSections":[],"url":"#dom-performance-getentriesbytype-type-type"},
 "dom-performanceentry-duration": {"dfnID":"dom-performanceentry-duration","dfnText":"duration","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performanceentry-duration"},{"id":"ref-for-dom-performanceentry-duration\u2460"}],"title":"3. The PerformanceEntry interface"}],"url":"#dom-performanceentry-duration"},
 "dom-performanceentry-entrytype": {"dfnID":"dom-performanceentry-entrytype","dfnText":"entryType","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performanceentry-entrytype"},{"id":"ref-for-dom-performanceentry-entrytype\u2460"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-dom-performanceentry-entrytype\u2461"}],"title":"5.1. Queue a PerformanceEntry"}],"url":"#dom-performanceentry-entrytype"},
-"dom-performanceentry-id": {"dfnID":"dom-performanceentry-id","dfnText":"id","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performanceentry-id"},{"id":"ref-for-dom-performanceentry-id\u2460"},{"id":"ref-for-dom-performanceentry-id\u2461"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-dom-performanceentry-id\u2462"}],"title":"5.2. Queue a navigation PerformanceEntry"}],"url":"#dom-performanceentry-id"},
 "dom-performanceentry-name": {"dfnID":"dom-performanceentry-name","dfnText":"name","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performanceentry-name"},{"id":"ref-for-dom-performanceentry-name\u2460"}],"title":"3. The PerformanceEntry interface"}],"url":"#dom-performanceentry-name"},
-"dom-performanceentry-navigationid": {"dfnID":"dom-performanceentry-navigationid","dfnText":"navigationId","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performanceentry-navigationid"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-dom-performanceentry-navigationid\u2460"},{"id":"ref-for-dom-performanceentry-navigationid\u2461"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-dom-performanceentry-navigationid\u2462"}],"title":"5.2. Queue a navigation PerformanceEntry"}],"url":"#dom-performanceentry-navigationid"},
+"dom-performanceentry-navigationid": {"dfnID":"dom-performanceentry-navigationid","dfnText":"navigationId","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performanceentry-navigationid\u2460"}],"title":"2. Performance Timeline"},{"refs":[{"id":"ref-for-dom-performanceentry-navigationid\u2461"},{"id":"ref-for-dom-performanceentry-navigationid\u2462"},{"id":"ref-for-dom-performanceentry-navigationid\u2463"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-dom-performanceentry-navigationid\u2464"}],"title":"5.2. Increment the current navigation id"}],"url":"#dom-performanceentry-navigationid"},
 "dom-performanceentry-starttime": {"dfnID":"dom-performanceentry-starttime","dfnText":"startTime","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performanceentry-starttime"},{"id":"ref-for-dom-performanceentry-starttime\u2460"},{"id":"ref-for-dom-performanceentry-starttime\u2461"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-dom-performanceentry-starttime\u2462"}],"title":"5.4. Filter buffer map by name and type"},{"refs":[{"id":"ref-for-dom-performanceentry-starttime\u2463"}],"title":"5.5. Filter buffer by name and type"}],"url":"#dom-performanceentry-starttime"},
 "dom-performanceentry-tojson": {"dfnID":"dom-performanceentry-tojson","dfnText":"toJSON","external":false,"refSections":[],"url":"#dom-performanceentry-tojson"},
 "dom-performanceobserver-disconnect": {"dfnID":"dom-performanceobserver-disconnect","dfnText":"disconnect","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performanceobserver-disconnect"},{"id":"ref-for-dom-performanceobserver-disconnect\u2460"}],"title":"4.4. disconnect() method"}],"url":"#dom-performanceobserver-disconnect"},
@@ -2303,21 +2280,18 @@ let dfnPanelData = {
 "dom-performanceobserverinit-entrytypes": {"dfnID":"dom-performanceobserverinit-entrytypes","dfnText":"entryTypes","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performanceobserverinit-entrytypes"},{"id":"ref-for-dom-performanceobserverinit-entrytypes\u2460"},{"id":"ref-for-dom-performanceobserverinit-entrytypes\u2461"},{"id":"ref-for-dom-performanceobserverinit-entrytypes\u2462"},{"id":"ref-for-dom-performanceobserverinit-entrytypes\u2463"},{"id":"ref-for-dom-performanceobserverinit-entrytypes\u2464"},{"id":"ref-for-dom-performanceobserverinit-entrytypes\u2465"},{"id":"ref-for-dom-performanceobserverinit-entrytypes\u2466"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-dom-performanceobserverinit-entrytypes\u2467"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-dom-performanceobserverinit-entrytypes\u2468"}],"title":"5.3. Queue the PerformanceObserver task"}],"url":"#dom-performanceobserverinit-entrytypes"},
 "dom-performanceobserverinit-type": {"dfnID":"dom-performanceobserverinit-type","dfnText":"type","external":false,"refSections":[{"refs":[{"id":"ref-for-dom-performanceobserverinit-type"},{"id":"ref-for-dom-performanceobserverinit-type\u2460"},{"id":"ref-for-dom-performanceobserverinit-type\u2461"},{"id":"ref-for-dom-performanceobserverinit-type\u2462"},{"id":"ref-for-dom-performanceobserverinit-type\u2463"},{"id":"ref-for-dom-performanceobserverinit-type\u2464"},{"id":"ref-for-dom-performanceobserverinit-type\u2465"},{"id":"ref-for-dom-performanceobserverinit-type\u2466"},{"id":"ref-for-dom-performanceobserverinit-type\u2467"},{"id":"ref-for-dom-performanceobserverinit-type\u2468"},{"id":"ref-for-dom-performanceobserverinit-type\u2460\u24ea"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-dom-performanceobserverinit-type\u2460\u2460"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-dom-performanceobserverinit-type\u2460\u2461"}],"title":"5.3. Queue the PerformanceObserver task"}],"url":"#dom-performanceobserverinit-type"},
 "dropped-entries-count": {"dfnID":"dropped-entries-count","dfnText":"dropped entries count","external":false,"refSections":[{"refs":[{"id":"ref-for-dropped-entries-count"}],"title":"5.3. Queue the PerformanceObserver task"},{"refs":[{"id":"ref-for-dropped-entries-count\u2460"}],"title":"5.6. Determine if a performance entry buffer is full"}],"url":"#dropped-entries-count"},
-"e99bd18e": {"dfnID":"e99bd18e","dfnText":"relevant global object","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-relevant-global"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-concept-relevant-global\u2460"}],"title":"4.4. disconnect() method"},{"refs":[{"id":"ref-for-concept-relevant-global\u2461"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-concept-relevant-global\u2462"}],"title":"5.2. Queue a navigation PerformanceEntry"},{"refs":[{"id":"ref-for-concept-relevant-global\u2463"}],"title":"5.4. Filter buffer map by name and type"},{"refs":[{"id":"ref-for-concept-relevant-global\u2464"}],"title":"5.7. Generate a Performance Entry id"}],"url":"https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global"},
+"e99bd18e": {"dfnID":"e99bd18e","dfnText":"relevant global object","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-relevant-global"},{"id":"ref-for-concept-relevant-global\u2460"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-concept-relevant-global\u2461"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-concept-relevant-global\u2462"}],"title":"4.4. disconnect() method"},{"refs":[{"id":"ref-for-concept-relevant-global\u2463"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-concept-relevant-global\u2464"}],"title":"5.4. Filter buffer map by name and type"}],"url":"https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global"},
 "efd1ec5d": {"dfnID":"efd1ec5d","dfnText":"object","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-object"}],"title":"3. The PerformanceEntry interface"}],"url":"https://webidl.spec.whatwg.org/#idl-object"},
 "end-time": {"dfnID":"end-time","dfnText":"end time","external":false,"refSections":[{"refs":[{"id":"ref-for-end-time"},{"id":"ref-for-end-time\u2460"},{"id":"ref-for-end-time\u2461"}],"title":"3. The PerformanceEntry interface"}],"url":"#end-time"},
 "entry-list": {"dfnID":"entry-list","dfnText":"entry list","external":false,"refSections":[{"refs":[{"id":"ref-for-entry-list"}],"title":"4.2.2.1. getEntries() method"},{"refs":[{"id":"ref-for-entry-list\u2460"}],"title":"4.2.2.2. getEntriesByType() method"},{"refs":[{"id":"ref-for-entry-list\u2461"}],"title":"4.2.2.3. getEntriesByName() method"},{"refs":[{"id":"ref-for-entry-list\u2462"}],"title":"5.3. Queue the PerformanceObserver task"}],"url":"#entry-list"},
-"f14b47b8": {"dfnID":"f14b47b8","dfnText":"unsigned long long","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-unsigned-long-long"},{"id":"ref-for-idl-unsigned-long-long\u2460"},{"id":"ref-for-idl-unsigned-long-long\u2461"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-idl-unsigned-long-long\u2462"}],"title":"4.1. PerformanceObserverCallbackOptions dictionary"}],"url":"https://webidl.spec.whatwg.org/#idl-unsigned-long-long"},
+"f14b47b8": {"dfnID":"f14b47b8","dfnText":"unsigned long long","external":true,"refSections":[{"refs":[{"id":"ref-for-idl-unsigned-long-long"},{"id":"ref-for-idl-unsigned-long-long\u2460"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-idl-unsigned-long-long\u2461"}],"title":"4.1. PerformanceObserverCallbackOptions dictionary"}],"url":"https://webidl.spec.whatwg.org/#idl-unsigned-long-long"},
 "f4531911": {"dfnID":"f4531911","dfnText":"Default","external":true,"refSections":[{"refs":[{"id":"ref-for-Default"}],"title":"3. The PerformanceEntry interface"}],"url":"https://webidl.spec.whatwg.org/#Default"},
 "f937b7b6": {"dfnID":"f937b7b6","dfnText":"continue","external":true,"refSections":[{"refs":[{"id":"ref-for-iteration-continue"}],"title":"5.3. Queue the PerformanceObserver task"}],"url":"https://infra.spec.whatwg.org/#iteration-continue"},
 "fbe3805d": {"dfnID":"fbe3805d","dfnText":"should add entry","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-should-add-entry"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-dfn-should-add-entry\u2460"},{"id":"ref-for-dfn-should-add-entry\u2461"}],"title":"5.1. Queue a PerformanceEntry"}],"url":"https://w3c.github.io/timing-entrytypes-registry/#dfn-should-add-entry"},
 "frozen-array-of-supported-entry-types": {"dfnID":"frozen-array-of-supported-entry-types","dfnText":"frozen array of supported entry\ntypes","external":false,"refSections":[{"refs":[{"id":"ref-for-frozen-array-of-supported-entry-types"},{"id":"ref-for-frozen-array-of-supported-entry-types\u2460"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-frozen-array-of-supported-entry-types\u2461"}],"title":"4.5. supportedEntryTypes attribute"}],"url":"#frozen-array-of-supported-entry-types"},
-"generate-an-id": {"dfnID":"generate-an-id","dfnText":"generate an id","external":false,"refSections":[{"refs":[{"id":"ref-for-generate-an-id"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-generate-an-id\u2460"}],"title":"5.2. Queue a navigation PerformanceEntry"}],"url":"#generate-an-id"},
 "initialize-a-performanceentry": {"dfnID":"initialize-a-performanceentry","dfnText":"initialize a PerformanceEntry","external":false,"refSections":[],"url":"#initialize-a-performanceentry"},
-"last-performance-entry-id": {"dfnID":"last-performance-entry-id","dfnText":"last performance entry id","external":false,"refSections":[{"refs":[{"id":"ref-for-last-performance-entry-id"},{"id":"ref-for-last-performance-entry-id\u2460"},{"id":"ref-for-last-performance-entry-id\u2461"},{"id":"ref-for-last-performance-entry-id\u2462"},{"id":"ref-for-last-performance-entry-id\u2463"}],"title":"5.7. Generate a Performance Entry id"},{"refs":[{"id":"ref-for-last-performance-entry-id\u2464"}],"title":"6. Privacy Considerations"}],"url":"#last-performance-entry-id"},
 "list-of-registered-performance-observer-objects": {"dfnID":"list-of-registered-performance-observer-objects","dfnText":"list of registered performance observer objects","external":false,"refSections":[{"refs":[{"id":"ref-for-list-of-registered-performance-observer-objects"},{"id":"ref-for-list-of-registered-performance-observer-objects\u2460"},{"id":"ref-for-list-of-registered-performance-observer-objects\u2461"},{"id":"ref-for-list-of-registered-performance-observer-objects\u2462"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-list-of-registered-performance-observer-objects\u2463"}],"title":"4.4. disconnect() method"},{"refs":[{"id":"ref-for-list-of-registered-performance-observer-objects\u2464"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-list-of-registered-performance-observer-objects\u2465"}],"title":"5.3. Queue the PerformanceObserver task"}],"url":"#list-of-registered-performance-observer-objects"},
 "maxbuffersize": {"dfnID":"maxbuffersize","dfnText":"maxBufferSize","external":false,"refSections":[{"refs":[{"id":"ref-for-maxbuffersize"}],"title":"5.6. Determine if a performance entry buffer is full"}],"url":"#maxbuffersize"},
-"most-recent-navigation": {"dfnID":"most-recent-navigation","dfnText":"most recent navigation","external":false,"refSections":[{"refs":[{"id":"ref-for-most-recent-navigation"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-most-recent-navigation\u2460"}],"title":"5.2. Queue a navigation PerformanceEntry"}],"url":"#most-recent-navigation"},
 "observer": {"dfnID":"observer","dfnText":"observer","external":false,"refSections":[{"refs":[{"id":"ref-for-observer"},{"id":"ref-for-observer\u2460"},{"id":"ref-for-observer\u2461"},{"id":"ref-for-observer\u2462"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-observer\u2463"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-observer\u2464"}],"title":"5.3. Queue the PerformanceObserver task"}],"url":"#observer"},
 "observer-buffer": {"dfnID":"observer-buffer","dfnText":"observer\n  buffer","external":false,"refSections":[{"refs":[{"id":"ref-for-observer-buffer"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-observer-buffer\u2460"},{"id":"ref-for-observer-buffer\u2461"}],"title":"4.3. takeRecords() method"},{"refs":[{"id":"ref-for-observer-buffer\u2462"}],"title":"4.4. disconnect() method"},{"refs":[{"id":"ref-for-observer-buffer\u2463"}],"title":"5.1. Queue a PerformanceEntry"},{"refs":[{"id":"ref-for-observer-buffer\u2464"},{"id":"ref-for-observer-buffer\u2465"}],"title":"5.3. Queue the PerformanceObserver task"}],"url":"#observer-buffer"},
 "observer-callback": {"dfnID":"observer-callback","dfnText":"observer callback","external":false,"refSections":[{"refs":[{"id":"ref-for-observer-callback"}],"title":"4. The PerformanceObserver interface"},{"refs":[{"id":"ref-for-observer-callback\u2460"}],"title":"5.3. Queue the PerformanceObserver task"}],"url":"#observer-callback"},
@@ -2327,7 +2301,7 @@ let dfnPanelData = {
 "performance-entry-buffer-map": {"dfnID":"performance-entry-buffer-map","dfnText":"performance entry buffer map","external":false,"refSections":[{"refs":[{"id":"ref-for-performance-entry-buffer-map"}],"title":"2. Performance Timeline"},{"refs":[{"id":"ref-for-performance-entry-buffer-map\u2460"}],"title":"5.3. Queue the PerformanceObserver task"},{"refs":[{"id":"ref-for-performance-entry-buffer-map\u2461"}],"title":"5.4. Filter buffer map by name and type"}],"url":"#performance-entry-buffer-map"},
 "performance-observer-task-queued-flag": {"dfnID":"performance-observer-task-queued-flag","dfnText":"performance observer task queued flag","external":false,"refSections":[{"refs":[{"id":"ref-for-performance-observer-task-queued-flag"},{"id":"ref-for-performance-observer-task-queued-flag\u2460"},{"id":"ref-for-performance-observer-task-queued-flag\u2461"}],"title":"5.3. Queue the PerformanceObserver task"}],"url":"#performance-observer-task-queued-flag"},
 "performance-timeline": {"dfnID":"performance-timeline","dfnText":"Performance Timeline","external":false,"refSections":[{"refs":[{"id":"ref-for-performance-timeline"},{"id":"ref-for-performance-timeline\u2460"},{"id":"ref-for-performance-timeline\u2461"},{"id":"ref-for-performance-timeline\u2462"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-performance-timeline\u2463"}],"title":"2.1. Extensions to the Performance interface"},{"refs":[{"id":"ref-for-performance-timeline\u2464"}],"title":"4. The PerformanceObserver interface"},{"refs":[{"id":"ref-for-performance-timeline\u2465"}],"title":"6. Privacy Considerations"},{"refs":[{"id":"ref-for-performance-timeline\u2466"}],"title":"7. Security Considerations"}],"url":"#performance-timeline"},
-"performanceentry": {"dfnID":"performanceentry","dfnText":"PerformanceEntry","external":false,"refSections":[{"refs":[{"id":"ref-for-performanceentry\u2460"},{"id":"ref-for-performanceentry\u2461"}],"title":"2. Performance Timeline"},{"refs":[{"id":"ref-for-performanceentry\u2462"},{"id":"ref-for-performanceentry\u2463"}],"title":"2.1. Extensions to the Performance interface"},{"refs":[{"id":"ref-for-performanceentry\u2464"},{"id":"ref-for-performanceentry\u2465"},{"id":"ref-for-performanceentry\u2466"},{"id":"ref-for-performanceentry\u2467"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-performanceentry\u2468"}],"title":"5.5. Filter buffer by name and type"},{"refs":[{"id":"ref-for-performanceentry\u2460\u24ea"}],"title":"5.7. Generate a Performance Entry id"},{"refs":[{"id":"ref-for-performanceentry\u2460\u2460"},{"id":"ref-for-performanceentry\u2460\u2461"},{"id":"ref-for-performanceentry\u2460\u2462"}],"title":"6. Privacy Considerations"}],"url":"#performanceentry"},
+"performanceentry": {"dfnID":"performanceentry","dfnText":"PerformanceEntry","external":false,"refSections":[{"refs":[{"id":"ref-for-performanceentry\u2461"}],"title":"2. Performance Timeline"},{"refs":[{"id":"ref-for-performanceentry\u2462"},{"id":"ref-for-performanceentry\u2463"}],"title":"2.1. Extensions to the Performance interface"},{"refs":[{"id":"ref-for-performanceentry\u2464"},{"id":"ref-for-performanceentry\u2465"},{"id":"ref-for-performanceentry\u2466"},{"id":"ref-for-performanceentry\u2467"},{"id":"ref-for-performanceentry\u2468"},{"id":"ref-for-performanceentry\u2460\u24ea"}],"title":"3. The PerformanceEntry interface"},{"refs":[{"id":"ref-for-performanceentry\u2460\u2460"}],"title":"5.5. Filter buffer by name and type"}],"url":"#performanceentry"},
 "performanceentry-tojson": {"dfnID":"performanceentry-tojson","dfnText":"toJSON","external":false,"refSections":[],"url":"#performanceentry-tojson"},
 "performanceentrylist": {"dfnID":"performanceentrylist","dfnText":"PerformanceEntryList","external":false,"refSections":[],"url":"#performanceentrylist"},
 "performanceobserver": {"dfnID":"performanceobserver","dfnText":"PerformanceObserver","external":false,"refSections":[{"refs":[{"id":"ref-for-performanceobserver\u2460"},{"id":"ref-for-performanceobserver\u2461"},{"id":"ref-for-performanceobserver\u2462"},{"id":"ref-for-performanceobserver\u2463"},{"id":"ref-for-performanceobserver\u2464"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-performanceobserver\u2465"},{"id":"ref-for-performanceobserver\u2466"},{"id":"ref-for-performanceobserver\u2467"},{"id":"ref-for-performanceobserver\u2468"},{"id":"ref-for-performanceobserver\u2460\u24ea"},{"id":"ref-for-performanceobserver\u2460\u2460"}],"title":"4. The PerformanceObserver interface"},{"refs":[{"id":"ref-for-performanceobserver\u2460\u2461"}],"title":"4.1. PerformanceObserverCallbackOptions dictionary"},{"refs":[{"id":"ref-for-performanceobserver\u2460\u2462"},{"id":"ref-for-performanceobserver\u2460\u2463"}],"title":"4.2. observe() method"},{"refs":[{"id":"ref-for-performanceobserver\u2460\u2464"}],"title":"5.1. Queue a PerformanceEntry"}],"url":"#performanceobserver"},
@@ -2634,10 +2608,13 @@ function genLinkingSyntaxes(dfn) {
 let refsData = {
 "#availablefromtimeline": {"displayText":"availablefromtimeline","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"availablefromtimeline","type":"dfn","url":"#availablefromtimeline"},
 "#callbackdef-performanceobservercallback": {"displayText":"PerformanceObserverCallback","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"PerformanceObserverCallback","type":"callback","url":"#callbackdef-performanceobservercallback"},
+"#dfn-current-navigation-id": {"displayText":"current navigation id","export":true,"for_":["Window"],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"current navigation id","type":"dfn","url":"#dfn-current-navigation-id"},
 "#dfn-determine-if-a-performance-entry-buffer-is-full": {"displayText":"determine if a performance entry buffer is full","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"determine if a performance entry buffer is full","type":"dfn","url":"#dfn-determine-if-a-performance-entry-buffer-is-full"},
 "#dfn-filter-buffer-by-name-and-type": {"displayText":"filter buffer by name and type","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"filter buffer by name and type","type":"dfn","url":"#dfn-filter-buffer-by-name-and-type"},
 "#dfn-filter-buffer-map-by-name-and-type": {"displayText":"filter buffer map by name and type","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"filter buffer map by name and type","type":"dfn","url":"#dfn-filter-buffer-map-by-name-and-type"},
-"#dfn-queue-a-performanceentry": {"displayText":"queue a performanceentry","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"queue a performanceentry","type":"dfn","url":"#dfn-queue-a-performanceentry"},
+"#dfn-increment-the-current-navigation-id": {"displayText":"increment the current navigation id","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"increment the current navigation id","type":"dfn","url":"#dfn-increment-the-current-navigation-id"},
+"#dfn-navigation-id": {"displayText":"navigation id","export":true,"for_":["PerformanceEntry"],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"navigation id","type":"dfn","url":"#dfn-navigation-id"},
+"#dfn-navigation-id-increment": {"displayText":"navigation id increment","export":true,"for_":["Window"],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"navigation id increment","type":"dfn","url":"#dfn-navigation-id-increment"},
 "#dfn-queue-the-performanceobserver-task": {"displayText":"queue the performanceobserver task","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"queue the performanceobserver task","type":"dfn","url":"#dfn-queue-the-performanceobserver-task"},
 "#dictdef-performanceobservercallbackoptions": {"displayText":"PerformanceObserverCallbackOptions","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"PerformanceObserverCallbackOptions","type":"dictionary","url":"#dictdef-performanceobservercallbackoptions"},
 "#dictdef-performanceobserverinit": {"displayText":"PerformanceObserverInit","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"PerformanceObserverInit","type":"dictionary","url":"#dictdef-performanceobserverinit"},
@@ -2646,7 +2623,6 @@ let refsData = {
 "#dom-performance-getentriesbytype": {"displayText":"getEntriesByType(type)","export":true,"for_":["Performance"],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"getEntriesByType(type)","type":"method","url":"#dom-performance-getentriesbytype"},
 "#dom-performanceentry-duration": {"displayText":"duration","export":true,"for_":["PerformanceEntry"],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"duration","type":"attribute","url":"#dom-performanceentry-duration"},
 "#dom-performanceentry-entrytype": {"displayText":"entryType","export":true,"for_":["PerformanceEntry"],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"entryType","type":"attribute","url":"#dom-performanceentry-entrytype"},
-"#dom-performanceentry-id": {"displayText":"id","export":true,"for_":["PerformanceEntry"],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"id","type":"attribute","url":"#dom-performanceentry-id"},
 "#dom-performanceentry-name": {"displayText":"name","export":true,"for_":["PerformanceEntry"],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"name","type":"attribute","url":"#dom-performanceentry-name"},
 "#dom-performanceentry-navigationid": {"displayText":"navigationId","export":true,"for_":["PerformanceEntry"],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"navigationId","type":"attribute","url":"#dom-performanceentry-navigationid"},
 "#dom-performanceentry-starttime": {"displayText":"startTime","export":true,"for_":["PerformanceEntry"],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"startTime","type":"attribute","url":"#dom-performanceentry-starttime"},
@@ -2665,11 +2641,8 @@ let refsData = {
 "#end-time": {"displayText":"end time","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"end time","type":"dfn","url":"#end-time"},
 "#entry-list": {"displayText":"entry list","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"entry list","type":"dfn","url":"#entry-list"},
 "#frozen-array-of-supported-entry-types": {"displayText":"frozen array of supported entry types","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"frozen array of supported entry types","type":"dfn","url":"#frozen-array-of-supported-entry-types"},
-"#generate-an-id": {"displayText":"generate an id","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"generate an id","type":"dfn","url":"#generate-an-id"},
-"#last-performance-entry-id": {"displayText":"last performance entry id","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"last performance entry id","type":"dfn","url":"#last-performance-entry-id"},
 "#list-of-registered-performance-observer-objects": {"displayText":"list of registered performance observer objects","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"list of registered performance observer objects","type":"dfn","url":"#list-of-registered-performance-observer-objects"},
 "#maxbuffersize": {"displayText":"maxbuffersize","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"maxbuffersize","type":"dfn","url":"#maxbuffersize"},
-"#most-recent-navigation": {"displayText":"most recent navigation","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"most recent navigation","type":"dfn","url":"#most-recent-navigation"},
 "#observer": {"displayText":"observer","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"observer","type":"dfn","url":"#observer"},
 "#observer-buffer": {"displayText":"observer buffer","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"observer buffer","type":"dfn","url":"#observer-buffer"},
 "#observer-callback": {"displayText":"observer callback","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"observer callback","type":"dfn","url":"#observer-callback"},
@@ -2687,12 +2660,12 @@ let refsData = {
 "#requires-dropped-entries": {"displayText":"requires dropped entries","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"requires dropped entries","type":"dfn","url":"#requires-dropped-entries"},
 "#typedefdef-performanceentrylist": {"displayText":"PerformanceEntryList","export":true,"for_":[],"level":"","normative":true,"shortname":"performance-timeline","spec":"performance-timeline","status":"local","text":"PerformanceEntryList","type":"typedef","url":"#typedefdef-performanceentrylist"},
 "3510cd6d_https://w3c.github.io/timing-entrytypes-registry/#registry": {"displayText":"entry type registry","export":true,"for_":[],"level":"","normative":true,"shortname":"timing-entrytypes-registry","spec":"timing-entrytypes-registry","status":"anchor-block","text":"entry type registry","type":"dfn","url":"https://w3c.github.io/timing-entrytypes-registry/#registry"},
-"https://dom.spec.whatwg.org/#document": {"displayText":"Document","export":true,"for_":[],"level":"1","normative":true,"shortname":"dom","spec":"dom","status":"current","text":"Document","type":"interface","url":"https://dom.spec.whatwg.org/#document"},
-"https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window": {"displayText":"associated document","export":true,"for_":[],"level":"","normative":true,"shortname":"html","spec":"html","status":"anchor-block","text":"associated document","type":"dfn","url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window"},
+"https://html.spec.whatwg.org/multipage/nav-history-apis.html#window": {"displayText":"Window","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"Window","type":"interface","url":"https://html.spec.whatwg.org/multipage/nav-history-apis.html#window"},
 "https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global": {"displayText":"relevant global object","export":true,"for_":[],"level":"","normative":true,"shortname":"html","spec":"html","status":"anchor-block","text":"relevant global object","type":"dfn","url":"https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global"},
 "https://html.spec.whatwg.org/multipage/webappapis.html#global-object": {"displayText":"global object","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"global object","type":"dfn","url":"https://html.spec.whatwg.org/multipage/webappapis.html#global-object"},
 "https://html.spec.whatwg.org/multipage/webappapis.html#queue-a-task": {"displayText":"queue a task","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"queue a task","type":"dfn","url":"https://html.spec.whatwg.org/multipage/webappapis.html#queue-a-task"},
 "https://html.spec.whatwg.org/multipage/webappapis.html#task-source": {"displayText":"task source","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"task source","type":"dfn","url":"https://html.spec.whatwg.org/multipage/webappapis.html#task-source"},
+"https://html.spec.whatwg.org/multipage/workers.html#workerglobalscope": {"displayText":"WorkerGlobalScope","export":true,"for_":[],"level":"1","normative":true,"shortname":"html","spec":"html","status":"current","text":"WorkerGlobalScope","type":"interface","url":"https://html.spec.whatwg.org/multipage/workers.html#workerglobalscope"},
 "https://infra.spec.whatwg.org/#iteration-continue": {"displayText":"continue","export":true,"for_":["iteration"],"level":"1","normative":true,"shortname":"infra","spec":"infra","status":"current","text":"continue","type":"dfn","url":"https://infra.spec.whatwg.org/#iteration-continue"},
 "https://infra.spec.whatwg.org/#list": {"displayText":"list","export":true,"for_":[],"level":"1","normative":true,"shortname":"infra","spec":"infra","status":"current","text":"list","type":"dfn","url":"https://infra.spec.whatwg.org/#list"},
 "https://infra.spec.whatwg.org/#list-append": {"displayText":"append","export":true,"for_":["list"],"level":"1","normative":true,"shortname":"infra","spec":"infra","status":"current","text":"append","type":"dfn","url":"https://infra.spec.whatwg.org/#list-append"},
