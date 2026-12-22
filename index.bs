@@ -286,7 +286,7 @@ buffer map by name and type=] algorithm with <var>name</var> set to
 <p>Returns a {{PerformanceEntryList}} object returned by [=filter
 buffer map by name and type=] algorithm with <var>name</var> set to
 the method input <code>name</code> parameter, and <var>type</var> set
-to <code>null</code> if optional <code>entryType</code> is omitted, or set to the
+to <code>null</code> if optional <code>type</code> is omitted, or set to the
 method's input <code>type</code> parameter otherwise.</p>
 
 <h2 id="the-performanceentry-interface" oldids="dom-performanceentry,idl-def-performanceentry">The {{PerformanceEntry}} interface</h2>
@@ -607,7 +607,7 @@ method's input <code>type</code> parameter.</p>
 <p>Returns a {{PerformanceEntryList}} object returned by [=filter
 buffer by name and type=] algorithm with [=this=]'s [=entry list=],
 <var>name</var> set to the method input <code>name</code> parameter, and
-<var>type</var> set to <code>null</code> if optional <code>entryType</code> is omitted,
+<var>type</var> set to <code>null</code> if optional <code>type</code> is omitted,
 or set to the method's input <code>type</code> parameter otherwise.</p>
 
 <h3 id="takerecords-method" oldids="idl-def-performanceobserver-takerecords">{{PerformanceObserver/takeRecords()}} method</h3>
@@ -839,7 +839,7 @@ following steps:</p>
       [=list/append=] <var>entry</var> to <var>result</var>.</li>
     </ol>
   </li>
-  <li>Sort <var>results</var>'s entries in chronological order with
+  <li>Sort <var>result</var>'s entries in chronological order with
   respect to {{PerformanceEntry/startTime}}
   </li>
   <li>Return <var>result</var>.</li>
@@ -866,7 +866,7 @@ as inputs, run the following steps:</p>
       <li>[=list/append=] <var>entry</var> to <var>result</var>.</li>
     </ol>
   </li>
-  <li>Sort <var>results</var>'s entries in chronological order with
+  <li>Sort <var>result</var>'s entries in chronological order with
   respect to {{PerformanceEntry/startTime}}
   </li>
   <li>Return <var>result</var>.</li>
