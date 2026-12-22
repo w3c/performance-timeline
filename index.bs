@@ -814,6 +814,9 @@ following steps:</p>
   <li>Let <var>map</var> be the [=performance entry buffer map=]
   associated with the [=relevant global object=] of [=this=].
   </li>
+  <li>If <var>type</var> is not null and <var>map</var> does not
+  [=map/contain=] <var>type</var>, return <var>result</var>.
+  </li>
   <li>Let <var>tuple list</var> be an empty [=list=].
   </li>
   <li>If <var>type</var> is not null, append the result of [=map/get the value of an entry|getting the
