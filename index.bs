@@ -618,10 +618,16 @@ buffer=].</p>
 <h3 id="disconnect-method" oldids="idl-def-performanceobserver-disconnect">{{PerformanceObserver/disconnect()}} method</h3>
 <p>The {{PerformanceObserver/disconnect()}} method must do the following:</p>
 <ol>
-  <li>Remove [=this=] from the [=list of registered
-  performance observer objects=] of [=relevant global object=].</li>
+  <li>Let <var>registrations</var> be the [=list of registered performance observer objects=]
+  of [=this=]'s [=relevant global object=].</li>
+  <li>If <var>registrations</var> contains a [=registered performance observer=]
+  <var>registration</var> whose [=observer=] is [=this=]:
+    <ol>
+      <li>Remove <var>registration</var> from <var>registrations</var>.</li>
+      <li>Empty <var>registration</var>'s [=options list=].</li>
+    </ol>
+  </li>
   <li>Empty [=this=]'s [=observer buffer=].</li>
-  <li>Empty [=this=]'s [=options list=].</li>
 </ol>
 
 <h3 id="supportedentrytypes-attribute" oldids="idl-def-performanceobserver-supportedentrytypes">{{PerformanceObserver/supportedEntryTypes}} attribute</h3>
