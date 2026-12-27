@@ -137,9 +137,9 @@ urlPrefix: https://w3c.github.io/timing-entrytypes-registry/; spec: TIMING-ENTRY
   retrieves and dispatches events that it has buffered, for the specified
   entry type, and delivers them in the first callback after the
   {{PerformanceObserver/observe()}} call occurs.</p>
-  <p class="note">The number of buffered events is determined by the
-  specification that defines the metric and buffering is intended to used for
-  first-N events only; buffering is not unbounded or continuous.</p>
+  <p class="note">The [=registry=] specifies an initial buffer size limit for each entry type.
+  Some types have a finite limit, while others, such as <code>"mark"</code>
+  and <code>"measure"</code>, have a limit of <code>Infinite</code>.</p>
   <pre class="example" id="example-perf-observer" highlight="html" oldids="example-2">
   &lt;!doctype html&gt;
   &lt;html&gt;
@@ -220,8 +220,8 @@ urlPrefix: https://w3c.github.io/timing-entrytypes-registry/; spec: TIMING-ENTRY
       <li>A <dfn data-export oldids="dfn-performance-entry-buffer">performance entry buffer</dfn> to store
       {{PerformanceEntry}} objects, that is initially empty.
       </li>
-      <li>An integer <dfn oldids="dfn-maxbuffersize">maxBufferSize</dfn>, initialized to the
-        [=registry=] value for this entry type.
+      <li>A <dfn oldids="dfn-maxbuffersize">maxBufferSize</dfn>, which is a non-negative
+        integer or <code>Infinite</code>, initialized to the [=registry=] value for this entry type.
       </li>
       <li>A <code>boolean</code> <dfn oldids="dfn-availablefromtimeline">availableFromTimeline</dfn>,
       initialized to the [=registry=] value for this entry type.
@@ -877,6 +877,7 @@ as inputs, run the following steps:</p>
 with <var>tuple</var> as input, run the following
 steps:</p>
 <ol>
+  <li>If <var>tuple</var>'s [=maxBufferSize=] is <code>Infinite</code>, return false.</li>
   <li>Let <var>num current entries</var> be the size of
   <var>tuple</var>'s [=performance entry buffer=].
   </li>
