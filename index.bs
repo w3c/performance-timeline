@@ -634,9 +634,7 @@ that are supported for the global object, in alphabetical order.</p>
 <p>When {{PerformanceObserver/supportedEntryTypes}}'s attribute getter is called, run
 the following steps:</p>
 <ol>
-  <li>Let <var>globalObject</var> be the
-  <a href="https://html.spec.whatwg.org/multipage/webappapis.html#concept-settings-object-global">environment
-  settings object's global object</a>.
+  <li>Let <var>globalObject</var> be the [=current global object=].
   </li>
   <li>Return <var>globalObject</var>'s [=frozen array of supported entry
   types=].
