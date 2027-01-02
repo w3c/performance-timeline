@@ -138,7 +138,7 @@ urlPrefix: https://w3c.github.io/timing-entrytypes-registry/; spec: TIMING-ENTRY
   entry type, and delivers them in the first callback after the
   {{PerformanceObserver/observe()}} call occurs.</p>
   <p class="note">The number of buffered events is determined by the
-  specification that defines the metric and buffering is intended to used for
+  specification that defines the metric and buffering is intended to be used for
   first-N events only; buffering is not unbounded or continuous.</p>
   <pre class="example" id="example-perf-observer" highlight="html" oldids="example-2">
   &lt;!doctype html&gt;
